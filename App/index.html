@@ -426,7 +426,7 @@ function render(){
  if(tab)drawList();
 }
 function drawList(){
- if(tab==='acc'){if(lastH)return;lastH='acc';const sc=S.sc||{},st=(sc.st)||{};$('list').innerHTML='<div class="wbar acc"><b>Твій профіль</b><input id="pName" maxlength="24" placeholder="Твоє ім\'я" value="'+String(S.name||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')+'"><dl><dt>Усього натапано</dt><dd>'+fmt(S.total)+'</dd><dt>Перероджень</dt><dd>'+(S.rb||0)+'</dd><dt>Котів</dt><dd>'+S.own.filter(Boolean).length+' / '+CATS.length+'</dd><dt>Гардероб</dt><dd>'+wdOwned()+' / '+WITEMS.length+'</dd><dt>Сніговиків спіймано</dt><dd>'+(st.caught||0)+'</dd><dt>Колекція сніговиків</dt><dd>'+Object.keys(sc.seen||{}).length+' / '+SNT.length+'</dd><dt>Квестів</dt><dd>'+Object.keys(sc.qd||{}).length+' / 100</dd></dl></div><div class="wbar acc"><b>Збереження прогресу</b><small>Прогрес зберігається на телефоні сам. Щоб точно нічого не загубити під час оновлення гри або перейти на інший телефон, скопіюй код і збережи його в Нотатках. Потім встав його тут і натисни «Завантажити».</small><div class="row"><button data-acc="copy">Скопіювати код</button></div><textarea id="pOut" readonly></textarea><textarea id="pIn" placeholder="Встав сюди свій код збереження"></textarea><div class="row"><button data-acc="load">Завантажити прогрес</button></div></div>';$('pOut').value=exportCode();$('pName').oninput=e=>{S.name=e.target.value.slice(0,24);save();render()};return}
+ if(tab==='acc'){if(lastH)return;lastH='acc';const sc=S.sc||{},st=(sc.st)||{};$('list').innerHTML='<div class="wbar acc"><b>Твій профіль</b><input id="pName" maxlength="24" placeholder="Твоє ім\'я" value="'+String(S.name||'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')+'"><dl><dt>Усього натапано</dt><dd>'+fmt(S.total)+'</dd><dt>Перероджень</dt><dd>'+(S.rb||0)+'</dd><dt>Котів</dt><dd>'+S.own.filter(Boolean).length+' / '+CATS.length+'</dd><dt>Гардероб</dt><dd>'+wdOwned()+' / '+WITEMS.length+'</dd><dt>Сніговиків спіймано</dt><dd>'+(st.caught||0)+'</dd><dt>Колекція сніговиків</dt><dd>'+Object.keys(sc.seen||{}).length+' / '+SNT.length+'</dd><dt>Квестів</dt><dd>'+Object.keys(sc.qd||{}).length+' / 100</dd></dl></div><div class="wbar acc"><b>Збереження прогресу</b><small>Прогрес зберігається на телефоні сам. Щоб точно нічого не загубити під час оновлення гри або перейти на інший телефон, скопіюй код і збережи його в Нотатках. Потім встав його тут і натисни «Завантажити».</small><div class="row"><button data-acc="copy">Скопіювати код</button><button data-acc="share">Поділитися / зберегти</button></div><textarea id="pOut" readonly></textarea><textarea id="pIn" placeholder="Встав сюди свій код збереження" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea><div class="row"><button data-acc="load">Завантажити прогрес</button></div></div>';$('pOut').value=exportCode();$('pName').oninput=e=>{S.name=e.target.value.slice(0,24);save();render()};return}
  let h='';
  if(tab==='cats')h=CATS.map((c,i)=>{const o=S.own[i];return '<div class="item'+(o?'':' locked')+(S.cat===i?' sel':'')+'"><img src="'+IMG[i]+'" alt=""><div><b>'+c.n+'</b><small>'+fmt(c.b)+' за тап'+(o?'':' · ціна '+fmt(c.p))+'</small></div>'+
   (o?'<button data-pick="'+i+'"'+(S.cat===i?' disabled':'')+'>'+(S.cat===i?'Обраний':'Обрати')+'</button>':'<button data-buy="'+i+'"'+(S.t<c.p?' disabled':'')+'>'+fmt(c.p)+'</button>')+'</div>'}).join('');
@@ -462,8 +462,9 @@ $('list').addEventListener('click',e=>{
  else if(b.dataset.loc){const L=LOCS.find(x=>x.id===b.dataset.loc);if(S.t<L.p||(L.need&&!S[L.need]))return;S.t-=L.p;S[L.id]=1;S.loc=L.id==='fire'?'home':L.id;showLoc();toast(L.id==='fire'?'Камін палає! Тапи ×4':'Нова локація: '+L.n+'! Тапи ×'+L.m)}
  else if(b.dataset.go){S.loc=b.dataset.go;showLoc()}
  else if(b.dataset.rb){if(S.t>=RB_COST)ask('Переродитися? Тапи, коти, покращення й локації почнуться заново, а тапи стануть ×'+((S.rb||0)+2)+' назавжди.','Так, переродитись',rebirth);return}
- else if(b.dataset.acc==='copy'){const v=exportCode();$('pOut').value=v;$('pOut').select();try{navigator.clipboard.writeText(v).then(()=>toast('Код скопійовано!'),()=>toast('Виділи код і скопіюй вручну'))}catch(e){toast('Виділи код і скопіюй вручну')}return}
- else if(b.dataset.acc==='load'){const o=importCode($('pIn').value);if(!o){toast('Код не підходить');return}ask('Завантажити прогрес із коду? Поточний прогрес на цьому телефоні заміниться.','Так, завантажити',()=>{S=Object.assign(fresh(),o);S.lv=Object.assign(fresh().lv,o.lv||{});save();showLoc();close();showCat();render();toast('Прогрес завантажено!')});return}
+ else if(b.dataset.acc==='copy'){const v=exportCode();$('pOut').value=v;copyText(v);return}
+ else if(b.dataset.acc==='share'){const v=exportCode();if(navigator.share)navigator.share({text:v}).catch(()=>{});else copyText(v);return}
+ else if(b.dataset.acc==='load'){const o=importCode($('pIn').value);if(!o){toast(impErr||'Код не підходить');return}ask('Завантажити прогрес із коду? Поточний прогрес на цьому телефоні заміниться.','Так, завантажити',()=>{S=Object.assign(fresh(),o);S.lv=Object.assign(fresh().lv,o.lv||{});save();showLoc();close();showCat();render();toast('Прогрес завантажено!')});return}
  else if(b.dataset.open){open(b.dataset.open);return}
  else if(b.dataset.wt){wTab=b.dataset.wt}
  else if(b.dataset.hide){const hd=S.wd.hid=S.wd.hid||{};hd[b.dataset.hide]=!hd[b.dataset.hide];drawWear()}
@@ -474,7 +475,16 @@ $('list').addEventListener('click',e=>{
 });
 let dlgYes=null;
 const exportCode=()=>'ZK1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));
-const importCode=v=>{try{v=(v||'').trim().replace(/\s+/g,'');if(!v.startsWith('ZK1:'))return null;const o=JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))));return o&&typeof o.t==='number'&&Array.isArray(o.own)?o:null}catch(e){return null}};
+let impErr='';
+const importCode=v=>{impErr='Це не схоже на код гри';v=String(v||'');const m=v.search(/zk1\s*:/i);let b=m>=0?v.slice(m).replace(/^zk1\s*:/i,''):v;
+ b=b.replace(/[^A-Za-z0-9+/=_-]/g,'').replace(/-/g,'+').replace(/_/g,'/');const eq=b.indexOf('=');if(eq>=0)b=b.slice(0,eq);if(!b.startsWith('eyJ'))return null;
+ impErr='Код неповний: схоже, скопіювалася тільки частина';
+ for(let cut=0;cut<4;cut++){let x=b.slice(0,b.length-cut);while(x.length%4)x+='=';let txt;try{const bin=atob(x);try{txt=decodeURIComponent(escape(bin))}catch(e){txt=bin}}catch(e){continue}
+  try{const o=JSON.parse(txt);if(o&&typeof o.t==='number'&&Array.isArray(o.own)){impErr='';return o}impErr='Код пошкоджений'}catch(e){}}
+ return null};
+window.__imp=v=>{const o=importCode(v);return [!!o,impErr]};
+const copyText=v=>{let ok=false;try{const ta=document.createElement('textarea');ta.value=v;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0;-webkit-user-select:text;user-select:text';document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,v.length);ok=document.execCommand('copy');ta.remove()}catch(e){}
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(()=>toast('Код скопійовано! Встав його в Нотатки'),()=>toast(ok?'Код скопійовано! Встав його в Нотатки':'Не вийшло скопіювати. Натисни «Поділитися»'));else toast(ok?'Код скопійовано! Встав його в Нотатки':'Не вийшло скопіювати. Натисни «Поділитися»')};
 $('bProf').onclick=()=>open('acc');
 const ask=(t,y,fn)=>{$('dlgT').textContent=t;$('yes').textContent=y;dlgYes=fn;$('dlg').style.display='grid'};
 $('reset').onclick=()=>ask('Точно скинути весь прогрес? Усі тапи, коти й покращення зникнуть.','Так, скинути',()=>{try{localStorage.removeItem(KEY)}catch(e){}S=fresh();showLoc();close();showCat();render()});
