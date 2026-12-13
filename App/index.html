@@ -215,6 +215,46 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
   <div id="hRes"></div>
  </div>
 </div>
+<style>
+#rp{position:fixed;inset:0;z-index:45;display:none;background:#0b1430;touch-action:none}
+#rp .rot{display:none;position:absolute;inset:0;z-index:9;background:#0d1630;place-items:center;text-align:center;padding:24px}
+@media (orientation:portrait){#rp .rot{display:grid}}
+#rp .rot i{display:block;width:60px;height:96px;border:4px solid #bfe6ff;border-radius:12px;margin:0 auto 20px;animation:rt 2s infinite}
+#rp .rot button{margin-top:16px;background:rgba(255,255,255,.15);border-radius:12px;padding:12px 20px;font-weight:700}
+#rpc{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#rpTop{position:absolute;top:max(8px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));display:flex;gap:8px;align-items:center;pointer-events:none}
+#rpTop>*{pointer-events:auto}
+#rpX{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.5);font-size:22px}
+.rpChip{background:rgba(0,0,0,.5);border-radius:99px;padding:7px 12px;font-weight:700;font-size:14px}
+#rpFullW{width:90px;height:10px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden;display:inline-block;vertical-align:middle;margin-left:6px}
+#rpFull{display:block;height:100%;background:linear-gradient(90deg,#ff8a2a,#ffcf3a)}
+#rpMp{margin-left:auto;background:#ffcf3a;color:#3a2600;border-radius:99px;padding:8px 14px;font-weight:700;min-height:40px}
+#rpCtl{position:absolute;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
+#rpCtl div{display:flex;gap:8px;align-items:flex-end}
+#rpCtl button{pointer-events:auto;touch-action:none;background:rgba(12,22,52,.6);border:2px solid rgba(255,255,255,.6);border-radius:18px;min-width:62px;min-height:62px;font-weight:900;font-size:22px;backdrop-filter:blur(4px)}
+#rpCtl .sm button{font-size:14px;padding:0 12px;min-width:0}
+#rpCtl button.on{background:rgba(127,208,255,.7)}
+#rpCtx{position:absolute;left:50%;transform:translateX(-50%);top:max(60px,calc(env(safe-area-inset-top) + 58px));display:none;background:#fff;color:#11131a;border-radius:99px;padding:10px 18px;font-weight:700;font-size:16px;min-height:46px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+#rpPanel{position:absolute;inset:0;display:none;place-items:center;background:rgba(5,8,20,.5);padding:12px;z-index:5}
+#rpPanel>div{background:var(--panel);border-radius:20px;padding:14px 16px;width:min(560px,100%);max-height:100%;overflow:auto}
+#rpPH{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}#rpPH h3{margin:0;font-size:19px}
+#rpPX{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.12);font-size:20px}
+.rpGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.rpGrid button{background:rgba(255,255,255,.12);border-radius:12px;padding:10px;min-height:46px;font-weight:700;font-size:15px}
+.rpRow{display:flex;gap:8px;margin-top:10px}.rpRow input{flex:1;font:inherit;font-size:16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;padding:10px;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.rpRow button,.rpList button{background:var(--ice);color:#0c1830;border-radius:12px;padding:8px 14px;font-weight:700;min-height:44px}
+.rpList{display:grid;gap:8px}.rpList>div{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.07);border-radius:14px;padding:8px 10px}
+.rpList b{flex:1}.rpList span{color:#b9c3d6;font-size:13px}.rpList button:disabled{background:rgba(255,255,255,.15);color:#8890a0}
+#rpPanel p{margin:6px 0;color:#dfe6f3}.rpSt b{color:#ffcf3a}
+</style>
+<div id="rp">
+ <div class="rot"><div><i></i><b>Поверни телефон горизонтально</b><p class="mini">Котяче життя грається лежачи</p><button id="rpRotX">Вийти</button></div></div>
+ <canvas id="rpc"></canvas>
+ <div id="rpTop"><button id="rpX" aria-label="Вийти">×</button><span class="rpChip" id="rpArea"></span><span class="rpChip">Ситість<i id="rpFullW"><b id="rpFull"></b></i></span><span class="rpChip" id="rpTaps"></span><button id="rpMp"></button></div>
+ <button id="rpCtx"></button>
+ <div id="rpCtl"><div><button id="rpL" aria-label="Ліворуч">◀</button><button id="rpR" aria-label="Праворуч">▶</button></div><div class="sm"><button id="rpBA">Дії</button><button id="rpBS">Сказати</button><button id="rpBF">Їжа</button></div><div><button id="rpJ" aria-label="Стрибок">▲</button></div></div>
+ <div id="rpPanel"><div><div id="rpPH"><h3 id="rpPT"></h3><button id="rpPX" aria-label="Закрити">×</button></div><div id="rpPBody"></div></div></div>
+</div>
 <div id="toast"></div>
 <script>
 {
@@ -390,7 +430,7 @@ function drawList(){
  let h='';
  if(tab==='cats')h=CATS.map((c,i)=>{const o=S.own[i];return '<div class="item'+(o?'':' locked')+(S.cat===i?' sel':'')+'"><img src="'+IMG[i]+'" alt=""><div><b>'+c.n+'</b><small>'+fmt(c.b)+' за тап'+(o?'':' · ціна '+fmt(c.p))+'</small></div>'+
   (o?'<button data-pick="'+i+'"'+(S.cat===i?' disabled':'')+'>'+(S.cat===i?'Обраний':'Обрати')+'</button>':'<button data-buy="'+i+'"'+(S.t<c.p?' disabled':'')+'>'+fmt(c.p)+'</button>')+'</div>'}).join('');
- else if(tab==='games')h=[['run','Котячий забіг','Біжи вулицею, перестрибуй кучугури, збирай рибу · рекорд '+fmt((S.best&&S.best.run)||0)+' м','#bfe6ff','≫'],['ball',"Котячий м'ячик",'Котися котом через рівні до хатинки · рівень '+(S.rbL||1),'#ff8a8a','●'],['catch','Лови рибку','Лови рибу, що падає, і тікай від сніжок · рекорд '+((S.best&&S.best.catch)||0),'#ffd24a','≈'],['flap','Літаючий кіт','Тапай і пролітай між бурульками · рекорд '+((S.best&&S.best.flap)||0),'#9be7a8','↑'],['sc','Снігові ловці','Лови ходячих сніговиків ('+SNT.length+' видів), роби смузі й продавай · горизонтально','#7fd0ff','❄'],['mem',"Котяча пам'ять",'Знайди пари котиків'+((S.best&&S.best.mem)?' · рекорд '+S.best.mem+' ходів':''),'#c9a6ff','?']].concat([
+ else if(tab==='games')h=[['run','Котячий забіг','Біжи вулицею, перестрибуй кучугури, збирай рибу · рекорд '+fmt((S.best&&S.best.run)||0)+' м','#bfe6ff','≫'],['ball',"Котячий м'ячик",'Котися котом через рівні до хатинки · рівень '+(S.rbL||1),'#ff8a8a','●'],['catch','Лови рибку','Лови рибу, що падає, і тікай від сніжок · рекорд '+((S.best&&S.best.catch)||0),'#ffd24a','≈'],['flap','Літаючий кіт','Тапай і пролітай між бурульками · рекорд '+((S.best&&S.best.flap)||0),'#9be7a8','↑'],['rp','Котяче життя (RP)','Живи котом: гуляй містом, купуй їжу, сиди вдома. Можна грати вдвох поруч','#ffcf3a','☺'],['sc','Снігові ловці','Лови ходячих сніговиків ('+SNT.length+' видів), роби смузі й продавай · горизонтально','#7fd0ff','❄'],['mem',"Котяча пам'ять",'Знайди пари котиків'+((S.best&&S.best.mem)?' · рекорд '+S.best.mem+' ходів':''),'#c9a6ff','?']].concat([
  ['whack','Сніговик-вискочка','Тапай сніговиків, що вискакують із кучугур','#f4f8ff','!'],
  ['react','Котяча реакція','Хто швидше тапне на зелений?','#2fae61','⚡',' мс'],
  ['jump','Котострибун','Стрибай пластинами вгору, як у Doodle Jump','#ff8a2a','⇧',' м'],
@@ -417,7 +457,7 @@ $('bCats').onclick=()=>open('cats');$('bShop').onclick=()=>open('shop');$('bLoc'
 $('list').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;
  if(b.dataset.buy){const i=+b.dataset.buy;if(S.t<CATS[i].p)return;S.t-=CATS[i].p;S.own[i]=1;S.cat=i;showCat();toast('Новий котик: '+CATS[i].n+'!')}
- else if(b.dataset.game){if(b.dataset.game==='sc')scOpen();else openGame(b.dataset.game);return}
+ else if(b.dataset.game){if(b.dataset.game==='rp')rpOpen();else if(b.dataset.game==='sc')scOpen();else openGame(b.dataset.game);return}
  else if(b.dataset.pick){S.cat=+b.dataset.pick;showCat()}
  else if(b.dataset.loc){const L=LOCS.find(x=>x.id===b.dataset.loc);if(S.t<L.p||(L.need&&!S[L.need]))return;S.t-=L.p;S[L.id]=1;S.loc=L.id==='fire'?'home':L.id;showLoc();toast(L.id==='fire'?'Камін палає! Тапи ×4':'Нова локація: '+L.n+'! Тапи ×'+L.m)}
  else if(b.dataset.go){S.loc=b.dataset.go;showLoc()}
@@ -941,6 +981,201 @@ addEventListener('keydown',e=>{if(!hunt||hunt.over)return;if(e.key==='ArrowLeft'
 addEventListener('keyup',e=>{if(!hunt)return;if(e.key==='ArrowLeft')hunt.L=0;if(e.key==='ArrowRight')hunt.R=0;if(e.key==='ArrowUp')hunt.U=0});
 
 $('scRotX').onclick=()=>scClose();
+
+/* ===== Котяче життя (RP) ===== */
+const RP=$('rp'),rpc=$('rpc'),rx=rpc.getContext('2d');
+const FOOD=[{id:'fish',n:'Рибка',p:60,f:25,c:'#ffc63a'},{id:'milk',n:'Молоко',p:40,f:15,c:'#f4f8ff'},{id:'saus',n:'Ковбаска',p:120,f:35,c:'#c8323d'},{id:'feed',n:'Котячий корм',p:200,f:50,c:'#a0703f'},{id:'cake',n:'Тортик',p:800,f:80,c:'#ff9eb0'}];
+const NPCN=['Мурка','Рижик','Пушок','Сірко','Маркіза','Котигорошко','Барон','Ласка'];
+const NPCL=['Мяу! Ти не бачив мою рибку?','У Котомаркеті сьогодні свіжа ковбаска!','Я тут головний на цій вулиці.','Погладиш мене? Мрррр...','Сніговики знову розбіглися по полю...','Ходімо грати в клубок!','Холодно сьогодні. Краще посидіти вдома.','Бабуся знову спекла пиріжки!','Ти теж любиш спати на батареї?','Я бачив, як Барон стрибнув на ліхтар!','Хочу на ручки...','Шшш! Не підходь до моєї миски!','Мяу-мяу! Гарна шапка!','Знаєш, де найтепліше місце в місті?'];
+const ACTS=[['sit','Сісти'],['lie','Лягти'],['sleep','Спати'],['wash','Вмиватися'],['meow','Мяукнути'],['purr','Мурчати'],['hiss','Шипіти'],['stand','Встати']];
+const QUICK=['Мяу!','Привіт!','Ходімо додому','Ходімо в магазин','Я голодний','Мрррр','Наздожени мене!','Дай рибку','Пішли спати','Ха-ха'];
+const AREAS={
+ street:{W:2600,plat:[{x:760,w:120,h:38},{x:1000,w:44,h:56},{x:1700,w:170,h:72},{x:2120,w:120,h:38},{x:2300,w:90,h:80}],
+  spots:[{x:440,k:'door',to:'flat',sx:120,label:'Увійти додому'},{x:1360,k:'shop',label:'Зайти в Котомаркет'}]},
+ flat:{W:1250,plat:[{x:170,w:260,h:55},{x:520,w:150,h:86},{x:560,w:120,h:176},{x:1000,w:84,h:56},{x:1110,w:110,h:62}],
+  spots:[{x:70,k:'door',to:'street',sx:440,label:'Вийти на вулицю'},{x:900,k:'bowl',label:'Миска'}]}};
+const rpS=()=>{S.rp=S.rp||{};const d={inv:{fish:2},full:70,area:'flat',x:300};for(const k in d)if(S.rp[k]==null)S.rp[k]=d[k];return S.rp};
+let rp=null;
+const wearCache={};
+function wearImg(ci,on,hid){const key=ci+'|'+JSON.stringify(on||{})+'|'+JSON.stringify(hid||{});if(wearCache[key])return wearCache[key];const im=catImgs[ci];if(!im||!im.naturalWidth)return null;
+ const Hh=100*im.naturalHeight/im.naturalWidth,an=ANCH[ci]||ANCH[0];let s='';if(!(hid&&hid.all))for(const sl of['body','neck','acc','eyes','hat']){if(hid&&hid[sl])continue;const it=WITEMS.find(w=>w.id===(on||{})[sl]);if(it)s+=wsvg(it,an,Hh)}
+ if(!s)return wearCache[key]='none';const i2=new Image();i2.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -30 100 '+(Hh+60)+'" width="400" height="'+Math.round((Hh+60)*4)+'">'+s+'</svg>');return wearCache[key]=i2}
+function mkNpc(i){const ci=(i*3+2)%IMG.length;return{id:i,n:NPCN[i%NPCN.length],ci,area:'street',x:200+i*320+rnd(0,150),y:0,vy:0,dir:Math.random()<.5?-1:1,st:'walk',stT:rnd(1,4),act:'',bub:null,talkT:rnd(6,14)}}
+function rpOpen(){initAudio();close();const s=rpS();cancelAnimationFrame(raf);
+ rp={area:s.area,x:s.x,y:0,vy:0,dir:1,L:0,R:0,act:'',actT:0,bub:null,t:0,cam:0,npcs:Array.from({length:7},(_,i)=>mkNpc(i)),food:[],flakes:Array.from({length:70},()=>({x:Math.random(),y:Math.random(),v:rnd(.03,.08)})),peer:null,sendT:0,fullT:0};
+ RP.style.display='block';rpSize();rpHud();lastT=performance.now();raf=requestAnimationFrame(rpLoop);
+ if(!S.rp.hello){S.rp.hello=1;rpSay('Мяу! Я вдома.')}}
+function rpClose(){if(!rp)return;const s=rpS();s.area=rp.area;s.x=rp.x;save();cancelAnimationFrame(raf);rp=null;RP.style.display='none';$('rpPanel').style.display='none';render()}
+let RW=0,RH=0;const rpSize=()=>{const d=Math.min(2,devicePixelRatio||1);RW=innerWidth;RH=innerHeight;rpc.width=RW*d;rpc.height=RH*d;rx.setTransform(d,0,0,d,0,0)};
+addEventListener('resize',()=>{if(rp)rpSize()});
+function rpLoop(t){raf=requestAnimationFrame(rpLoop);const dt=Math.min(.033,(t-lastT)/1000||0);lastT=t;if(!rp)return;try{rpStep(dt);rpDraw()}catch(e){console.error(e)}}
+const GS=()=>RH/390;
+function physics(o,dt,A){const g=1500;o.vy-=g*dt;const py=o.y;o.y+=o.vy*dt;let gr=false;
+ if(o.y<=0){o.y=0;o.vy=0;gr=true}else if(o.vy<=0)for(const p of A.plat){if(o.x>p.x-6&&o.x<p.x+p.w+6){const top=p.h;if(py>=top-1&&o.y<=top){o.y=top;o.vy=0;gr=true}}}
+ o.gr=gr;return gr}
+function rpStep(dt){const h=rp,gs=GS(),A=AREAS[h.area],s=rpS();h.t+=dt;
+ const dir=h.R-h.L;if(dir){h.dir=dir;if(h.act&&h.act!=='meow'&&h.act!=='purr'&&h.act!=='hiss')h.act=''}
+ h.x=Math.max(30,Math.min(A.W-30,h.x+dir*240*dt));physics(h,dt,A);
+ if(h.actT>0){h.actT-=dt;if(h.actT<=0&&['meow','purr','hiss'].includes(h.act))h.act=''}
+ if(h.bub){h.bub.t-=dt;if(h.bub.t<=0)h.bub=null}
+ h.fullT+=dt;if(h.fullT>20){h.fullT=0;s.full=Math.max(0,s.full-1);if(s.full===15)rpSay('Я голодний...')}
+ for(const n of h.npcs){if(n.area!==h.area)continue;n.stT-=dt;n.talkT-=dt;
+  const fd=h.food.find(f=>f.area===n.area&&Math.abs(f.x-n.x)<260);
+  if(fd){n.dir=Math.sign(fd.x-n.x)||1;if(Math.abs(fd.x-n.x)>20)n.x+=n.dir*90*dt;else{h.food.splice(h.food.indexOf(fd),1);n.bub={txt:'Ням-ням! Дякую!',t:3};mpSend({t:'eat',id:fd.id},1)}}
+  else{if(n.stT<=0){n.st=['walk','walk','idle','sit','lie'][Math.random()*5|0];n.stT=rnd(2,6);if(Math.random()<.5)n.dir*=-1}if(n.st==='walk')n.x+=n.dir*70*dt;if(n.x<40){n.x=40;n.dir=1}if(n.x>A.W-40){n.x=A.W-40;n.dir=-1}}
+  if(n.talkT<=0){n.talkT=rnd(10,22);if(Math.abs(n.x-h.x)*gs<RW)n.bub={txt:NPCL[Math.random()*NPCL.length|0],t:4}}
+  if(n.bub){n.bub.t-=dt;if(n.bub.t<=0)n.bub=null}
+  physics(n,dt,A)}
+ h.cam+=((h.x*gs-RW/2)-h.cam)*Math.min(1,dt*6);h.cam=Math.max(0,Math.min(Math.max(0,A.W*gs-RW),h.cam));
+ for(const f of h.flakes){f.y+=f.v*dt;f.x+=Math.sin(h.t+f.y*9)*.0008;if(f.y>1){f.y=0;f.x=Math.random()}}
+ const pe=h.peer;if(pe){pe.dx+=(pe.x-pe.dx)*Math.min(1,dt*10);pe.dy+=(pe.y-pe.dy)*Math.min(1,dt*10);if(pe.bub){pe.bub.t-=dt;if(pe.bub.t<=0)pe.bub=null}}
+ h.sendT-=dt;if(h.sendT<=0&&mp.on){h.sendT=.07;mpSend({t:'st',a:h.area,x:Math.round(h.x),y:Math.round(h.y),d:h.dir,act:h.act,c:S.cat,w:(S.wd&&S.wd.on)||{},hd:(S.wd&&S.wd.hid)||{},n:S.name||'Кіт'})}
+ updCtx()}
+function nearSpot(){const h=rp,A=AREAS[h.area];let best=null,bd=70;
+ for(const sp of A.spots){const d=Math.abs(sp.x-h.x);if(d<bd&&h.y<20){bd=d;best={k:sp.k,sp,label:sp.label}}}
+ for(const f of h.food)if(f.area===h.area){const d=Math.abs(f.x-h.x);if(d<bd){bd=d;best={k:'food',f,label:'З\'їсти: '+FOOD.find(q=>q.id===f.item).n.toLowerCase()}}}
+ for(const n of h.npcs)if(n.area===h.area){const d=Math.abs(n.x-h.x);if(d<bd){bd=d;best={k:'npc',n,label:'Поговорити: '+n.n}}}
+ return best}
+let ctxCur=null;function updCtx(){const n=nearSpot(),b=$('rpCtx');const k=n?n.label:'';if(b.textContent!==k){b.textContent=k}b.style.display=n?'block':'none';ctxCur=n}
+function doCtx(){const n=ctxCur,h=rp,gs=GS();if(!n)return;
+ if(n.k==='door'){h.area=n.sp.to;h.x=n.sp.sx;h.y=0;h.vy=0;blip(300,.1);h.cam=h.x*gs-RW/2}
+ else if(n.k==='shop')rpPanel('shop');
+ else if(n.k==='bowl'){const f=h.food.find(q=>q.area==='flat'&&Math.abs(q.x-900)<60);if(f)eatFloor(f);else rpSay('Миска порожня... Поклади сюди їжу!')}
+ else if(n.k==='food')eatFloor(n.f);
+ else if(n.k==='npc'){n.n.dir=Math.sign(h.x-n.n.x)||1;n.n.bub={txt:NPCL[Math.random()*NPCL.length|0],t:4};meow()}}
+function eatFloor(f){const h=rp,q=FOOD.find(x=>x.id===f.item);h.food.splice(h.food.indexOf(f),1);const s=rpS();s.full=Math.min(100,s.full+q.f);rpSay('Ням-ням! '+q.n+'!');rpAct('purr');mpSend({t:'eat',id:f.id},1);save()}
+function rpSay(txt){if(!rp)return;rp.bub={txt,t:4.5};mpSend({t:'say',txt},1)}
+function rpAct(a){const h=rp;if(a==='stand'){h.act='';return}h.act=a;h.actT=a==='meow'||a==='purr'||a==='hiss'?2.2:0;if(a==='meow'){meow();rpSay('Мяу!')}if(a==='purr')blip(90,.6);if(a==='hiss'){blip(1600,.3);rpSay('Шшшш!')}mpSend({t:'act',a},1)}
+/* --- малювання --- */
+function drawCatAt(c,ci,on,hid,x,y,hgt,dir,act,t,label){const im=catImgs[ci];if(!im||!im.naturalWidth)return;const w=hgt*im.naturalWidth/im.naturalHeight;
+ c.fillStyle='rgba(0,0,0,.22)';c.beginPath();c.ellipse(x,y+2,w*.38,5,0,0,7);c.fill();
+ c.save();c.translate(x,y);let sx=dir<0?-1:1,sy=1,rot=0,dy=0;
+ if(act==='sit'){sy=.86;sx*=1.05}if(act==='lie'||act==='sleep'){sy=.62;sx*=1.18}if(act==='wash')rot=Math.sin(t*10)*.08;if(act==='hiss'){dy=-3;c.translate(Math.sin(t*50)*2,0)}if(act==='purr')sy=1+Math.sin(t*20)*.02;
+ if(!act&&rp&&false)dy=0;c.rotate(rot);c.scale(sx,sy);c.drawImage(im,-w/2,-hgt+dy,w,hgt);
+ const wi=wearImg(ci,on,hid);if(wi&&wi!=='none'&&wi.complete&&wi.naturalWidth){const Hh=100*im.naturalHeight/im.naturalWidth,k=w/100;c.drawImage(wi,-w/2,-hgt+dy-30*k,w,(Hh+60)*k)}
+ c.restore();
+ if(act==='sleep'){c.fillStyle='#bfe6ff';c.font='700 '+16*GS()+'px Rubik,sans-serif';c.fillText('z',x+w*.3,y-hgt*.7-Math.sin(t*2)*4);c.fillText('Z',x+w*.42,y-hgt*.9-Math.sin(t*2+1)*4)}
+ if(act==='purr')for(let i=0;i<2;i++){const a=(t*1.5+i*.5)%1;c.globalAlpha=1-a;c.fillStyle='#ff6b8b';c.font=14*GS()+'px Rubik,sans-serif';c.fillText('♥',x+(i?-1:1)*w*.25,y-hgt-a*30);c.globalAlpha=1}
+ if(label){c.font='700 '+12*GS()+'px Rubik,sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.6)';c.strokeText(label,x,y-hgt-8);c.fillStyle='#fff';c.fillText(label,x,y-hgt-8)}}
+function bubble(c,txt,x,y){const gs=GS();c.font='700 '+13*gs+'px Rubik,sans-serif';const lines=[];let cur='';for(const w of txt.split(' ')){if(c.measureText(cur+' '+w).width>170*gs&&cur){lines.push(cur);cur=w}else cur=cur?cur+' '+w:w}lines.push(cur);
+ const lh=16*gs,bw=Math.max(...lines.map(l=>c.measureText(l).width))+18*gs,bh=lines.length*lh+12*gs,bx=Math.max(6,Math.min(RW-bw-6,x-bw/2)),by=y-bh-12*gs;
+ c.fillStyle='#fff';c.beginPath();c.roundRect?c.roundRect(bx,by,bw,bh,10*gs):c.rect(bx,by,bw,bh);c.fill();c.beginPath();c.moveTo(x-6*gs,by+bh);c.lineTo(x,by+bh+9*gs);c.lineTo(x+6*gs,by+bh);c.fill();
+ c.fillStyle='#11131a';c.textAlign='center';lines.forEach((l,i)=>c.fillText(l,bx+bw/2,by+10*gs+lh*(i+.7)))}
+function drawStreet(c,cam,gs,gy,t){let g2=c.createLinearGradient(0,0,0,gy);g2.addColorStop(0,'#0b1430');g2.addColorStop(1,'#2a3d66');c.fillStyle=g2;c.fillRect(0,0,RW,RH);
+ c.fillStyle='#fdf3c0';c.beginPath();c.arc(RW*.85,RH*.14,22*gs,0,7);c.fill();
+ for(let i=0;i<30;i++){const bw=(80+(i*53)%70)*gs,bh=(120+(i*97)%140)*gs,x=i*110*gs-cam*.35;if(x<-bw||x>RW)continue;c.fillStyle='#1a2747';c.fillRect(x,gy-bh,bw,bh);c.fillStyle='rgba(255,210,120,.55)';for(let wy=gy-bh+12*gs;wy<gy-20*gs;wy+=22*gs)for(let wx=x+10*gs;wx<x+bw-14*gs;wx+=20*gs)if(((wx*7+wy*3)|0)%5<2)c.fillRect(wx,wy,8*gs,10*gs)}
+ const X=v=>v*gs-cam;
+ /* дім */
+ c.fillStyle='#7a4e3b';c.fillRect(X(250),gy-230*gs,400*gs,230*gs);c.fillStyle='#5a3a2c';for(let y=gy-230*gs;y<gy;y+=14*gs)c.fillRect(X(250),y,400*gs,1.5*gs);
+ c.fillStyle='#ffd27a';[[290,-200],[400,-200],[520,-200],[290,-120],[520,-120]].forEach(([wx,wy])=>c.fillRect(X(wx),gy+wy*gs,60*gs,48*gs));
+ c.fillStyle='#3b2418';c.fillRect(X(410),gy-100*gs,60*gs,100*gs);c.fillStyle='#ffcf3a';c.beginPath();c.arc(X(460),gy-50*gs,3*gs,0,7);c.fill();
+ c.fillStyle='#f4f8ff';c.font='900 '+14*gs+'px Rubik,sans-serif';c.textAlign='center';c.fillText('ДІМ',X(440),gy-108*gs);
+ /* котомаркет */
+ c.fillStyle='#2f6fe0';c.fillRect(X(1150),gy-190*gs,420*gs,190*gs);c.fillStyle='#e53945';c.fillRect(X(1150),gy-190*gs,420*gs,40*gs);
+ c.fillStyle='#fff';c.font='900 '+20*gs+'px Rubik,sans-serif';c.fillText('КОТОМАРКЕТ',X(1360),gy-162*gs);
+ c.fillStyle='#bfe6ff';c.fillRect(X(1170),gy-135*gs,140*gs,90*gs);c.fillRect(X(1410),gy-135*gs,140*gs,90*gs);
+ drawFish(X(1240),gy-90*gs,14*gs,0);c.fillStyle='#f4f8ff';c.fillRect(X(1460),gy-110*gs,26*gs,40*gs);c.fillStyle='#c8323d';c.fillRect(X(1500),gy-95*gs,34*gs,12*gs);
+ c.fillStyle='#1c2f66';c.fillRect(X(1330),gy-110*gs,60*gs,110*gs);
+ /* парк */
+ for(const tx of[1950,2200,2450]){c.fillStyle='#5a3d2b';c.fillRect(X(tx)-6*gs,gy-70*gs,12*gs,70*gs);c.fillStyle='#1f4a3a';c.beginPath();c.moveTo(X(tx)-45*gs,gy-60*gs);c.lineTo(X(tx),gy-170*gs);c.lineTo(X(tx)+45*gs,gy-60*gs);c.fill();c.fillStyle='#f4f8ff';c.beginPath();c.moveTo(X(tx)-20*gs,gy-125*gs);c.lineTo(X(tx),gy-170*gs);c.lineTo(X(tx)+20*gs,gy-125*gs);c.fill()}
+ /* ліхтарі */
+ for(let lx=150;lx<2600;lx+=420){c.fillStyle='#2a2f3a';c.fillRect(X(lx)-3*gs,gy-150*gs,6*gs,150*gs);c.fillStyle='rgba(255,220,140,.18)';c.beginPath();c.moveTo(X(lx),gy-150*gs);c.lineTo(X(lx)-60*gs,gy);c.lineTo(X(lx)+60*gs,gy);c.fill();c.fillStyle='#ffe9a8';c.beginPath();c.arc(X(lx),gy-152*gs,7*gs,0,7);c.fill()}
+ /* платформи вулиці */
+ const P=AREAS.street.plat;c.fillStyle='#7a5233';c.fillRect(X(P[0].x),gy-P[0].h*gs,P[0].w*gs,8*gs);c.fillRect(X(P[0].x+8),gy-P[0].h*gs,6*gs,P[0].h*gs);c.fillRect(X(P[0].x+P[0].w-14),gy-P[0].h*gs,6*gs,P[0].h*gs);
+ c.fillStyle='#4a5468';c.fillRect(X(P[1].x),gy-P[1].h*gs,P[1].w*gs,P[1].h*gs);c.fillStyle='#6d7890';c.fillRect(X(P[1].x)-3*gs,gy-P[1].h*gs,(P[1].w+6)*gs,7*gs);
+ c.fillStyle='#8a929c';c.fillRect(X(P[2].x),gy-P[2].h*gs,P[2].w*gs,8*gs);for(let i=0;i<8;i++)c.fillRect(X(P[2].x+i*22),gy-P[2].h*gs,5*gs,P[2].h*gs);
+ c.fillStyle='#7a5233';c.fillRect(X(P[3].x),gy-P[3].h*gs,P[3].w*gs,8*gs);c.fillRect(X(P[3].x+8),gy-P[3].h*gs,6*gs,P[3].h*gs);c.fillRect(X(P[3].x+P[3].w-14),gy-P[3].h*gs,6*gs,P[3].h*gs);
+ c.fillStyle='#f4f8ff';c.beginPath();c.ellipse(X(P[4].x+45),gy,50*gs,P[4].h*gs,0,Math.PI,0);c.fill();
+ g2=c.createLinearGradient(0,gy,0,RH);g2.addColorStop(0,'#eef4ff');g2.addColorStop(1,'#c8d6ee');c.fillStyle=g2;c.fillRect(0,gy,RW,RH-gy)}
+function drawFlat(c,cam,gs,gy,t){const X=v=>v*gs-cam;
+ c.fillStyle='#e9d8c4';c.fillRect(0,0,RW,RH);c.fillStyle='rgba(180,140,110,.18)';for(let x=-cam%40;x<RW;x+=40)c.fillRect(x,0,14*gs,gy);
+ /* вікно */
+ c.fillStyle='#14204a';c.fillRect(X(720),gy-260*gs,170*gs,140*gs);c.fillStyle='#fff';for(let i=0;i<20;i++){const fx=X(720)+((i*37+t*20*(i%3+1))%170)*gs,fy=gy-260*gs+((i*53+t*30*(i%2+1))%140)*gs;c.fillRect(fx,fy,2*gs,2*gs)}
+ c.strokeStyle='#f4f8ff';c.lineWidth=6*gs;c.strokeRect(X(720),gy-260*gs,170*gs,140*gs);c.beginPath();c.moveTo(X(805),gy-260*gs);c.lineTo(X(805),gy-120*gs);c.stroke();
+ c.fillStyle='rgba(255,240,200,.85)';c.fillRect(X(705),gy-275*gs,40*gs,170*gs);c.fillRect(X(865),gy-275*gs,40*gs,170*gs);
+ /* картина */
+ c.fillStyle='#b8860b';c.fillRect(X(240),gy-250*gs,140*gs,90*gs);c.fillStyle='#6fa8dc';c.fillRect(X(248),gy-242*gs,124*gs,74*gs);c.fillStyle='#2fae61';c.fillRect(X(248),gy-196*gs,124*gs,28*gs);
+ /* підлога й килим */
+ c.fillStyle='#8a5a3b';c.fillRect(0,gy,RW,RH-gy);c.fillStyle='rgba(0,0,0,.1)';for(let x=-cam%60;x<RW;x+=60)c.fillRect(x,gy,2,RH-gy);
+ c.fillStyle='#b23a48';c.beginPath();c.ellipse(X(620),gy+12*gs,170*gs,12*gs,0,0,7);c.fill();c.strokeStyle='#ffcf3a';c.lineWidth=2*gs;c.stroke();
+ /* двері */
+ c.fillStyle='#6b4a2b';c.fillRect(X(40),gy-130*gs,64*gs,130*gs);c.fillStyle='#ffcf3a';c.beginPath();c.arc(X(94),gy-65*gs,3*gs,0,7);c.fill();
+ const P=AREAS.flat.plat;
+ /* диван */
+ c.fillStyle='#9e2f3c';c.fillRect(X(P[0].x),gy-100*gs,P[0].w*gs,50*gs);c.fillStyle='#b23a48';c.fillRect(X(P[0].x),gy-P[0].h*gs,P[0].w*gs,P[0].h*gs);c.fillStyle='#8a2633';c.fillRect(X(P[0].x)-12*gs,gy-75*gs,22*gs,75*gs);c.fillRect(X(P[0].x+P[0].w)-10*gs,gy-75*gs,22*gs,75*gs);
+ c.fillStyle='#ffcf3a';c.fillRect(X(P[0].x+30),gy-88*gs,40*gs,30*gs);
+ /* стіл і полиця */
+ c.fillStyle='#a0703f';c.fillRect(X(P[1].x),gy-P[1].h*gs,P[1].w*gs,10*gs);c.fillRect(X(P[1].x+10),gy-P[1].h*gs,8*gs,P[1].h*gs);c.fillRect(X(P[1].x+P[1].w-18),gy-P[1].h*gs,8*gs,P[1].h*gs);
+ c.fillStyle='#f4f8ff';c.fillRect(X(P[1].x+50),gy-(P[1].h+22)*gs,20*gs,22*gs);c.fillStyle='#2fae61';c.beginPath();c.arc(X(P[1].x+60),gy-(P[1].h+30)*gs,12*gs,0,7);c.fill();
+ c.fillStyle='#7a5233';c.fillRect(X(P[2].x),gy-P[2].h*gs,P[2].w*gs,8*gs);c.fillStyle='#e53945';c.fillRect(X(P[2].x+10),gy-(P[2].h+26)*gs,14*gs,26*gs);c.fillStyle='#2f6fe0';c.fillRect(X(P[2].x+26),gy-(P[2].h+22)*gs,12*gs,22*gs);
+ /* лежанка, миска, коробка, тумба з ТВ */
+ c.fillStyle='#8e5bd8';c.beginPath();c.ellipse(X(810),gy-6*gs,55*gs,14*gs,0,0,7);c.fill();c.fillStyle='#c9a6ff';c.beginPath();c.ellipse(X(810),gy-10*gs,42*gs,8*gs,0,0,7);c.fill();
+ c.fillStyle='#2f6fe0';c.beginPath();c.ellipse(X(900),gy-4*gs,24*gs,9*gs,0,0,7);c.fill();c.fillStyle='#bfe6ff';c.beginPath();c.ellipse(X(900),gy-9*gs,18*gs,4*gs,0,0,7);c.fill();
+ c.fillStyle='#c89a5a';c.fillRect(X(P[3].x),gy-P[3].h*gs,P[3].w*gs,P[3].h*gs);c.fillStyle='#a87a3a';c.fillRect(X(P[3].x),gy-P[3].h*gs,P[3].w*gs,8*gs);
+ c.fillStyle='#4a3020';c.fillRect(X(P[4].x),gy-P[4].h*gs,P[4].w*gs,P[4].h*gs);c.fillStyle='#222';c.fillRect(X(P[4].x+10),gy-(P[4].h+70)*gs,90*gs,66*gs);c.fillStyle=['#2f6fe0','#2fae61','#e53945'][(t*.5|0)%3];c.globalAlpha=.6;c.fillRect(X(P[4].x+15),gy-(P[4].h+65)*gs,80*gs,56*gs);c.globalAlpha=1;
+ /* лампа */
+ c.fillStyle='#ffe9a8';c.beginPath();c.moveTo(X(620)-30*gs,60*gs);c.lineTo(X(620)+30*gs,60*gs);c.lineTo(X(620)+18*gs,30*gs);c.lineTo(X(620)-18*gs,30*gs);c.fill();c.fillStyle='#555';c.fillRect(X(620)-1,0,2,30*gs)}
+function rpDraw(){const h=rp,c=rx,gs=GS(),gy=RH*.74,cam=h.cam;
+ if(h.area==='street')drawStreet(c,cam,gs,gy,h.t);else drawFlat(c,cam,gs,gy,h.t);
+ for(const f of h.food)if(f.area===h.area){const q=FOOD.find(x=>x.id===f.item),x=f.x*gs-cam;if(q.id==='fish')drawFish(x,gy-6*gs,10*gs,0);else{c.fillStyle=q.c;c.beginPath();c.ellipse(x,gy-6*gs,12*gs,7*gs,0,0,7);c.fill();c.strokeStyle='rgba(0,0,0,.3)';c.stroke()}}
+ const ch=72*gs;
+ for(const n of h.npcs)if(n.area===h.area){const x=n.x*gs-cam;if(x<-80||x>RW+80)continue;drawCatAt(c,n.ci,null,null,x,gy-n.y*gs,ch*.92,n.dir,n.st==='sit'?'sit':n.st==='lie'?'lie':'',h.t,n.n)}
+ const pe=h.peer;if(pe&&pe.a===h.area){drawCatAt(c,pe.c,pe.w,pe.hd,pe.dx*gs-cam,gy-pe.dy*gs,ch,pe.d,pe.act,h.t,pe.n||'Друг')}
+ const bob=h.gr&&(h.R||h.L)?Math.abs(Math.sin(h.t*14))*3*gs:0;
+ drawCatAt(c,S.cat,(S.wd&&S.wd.on)||{},(S.wd&&S.wd.hid)||{},h.x*gs-cam,gy-h.y*gs-bob,ch,h.dir,h.act,h.t,S.name||'Я');
+ if(h.area==='street'){c.fillStyle='rgba(255,255,255,.85)';for(const f of h.flakes)c.fillRect(f.x*RW,f.y*RH,2,2)}
+ for(const n of h.npcs)if(n.area===h.area&&n.bub)bubble(c,n.bub.txt,n.x*gs-cam,gy-n.y*gs-ch*.92-14*gs);
+ if(pe&&pe.a===h.area&&pe.bub)bubble(c,pe.bub.txt,pe.dx*gs-cam,gy-pe.dy*gs-ch-14*gs);
+ if(h.bub)bubble(c,h.bub.txt,h.x*gs-cam,gy-h.y*gs-ch-14*gs);
+ const s=rpS();$('rpFull').style.width=s.full+'%';$('rpTaps').textContent=fmt(S.t)+' тапів';$('rpArea').textContent=h.area==='street'?'Вулиця':'Квартира'}
+/* --- панелі --- */
+function rpHud(){$('rpMp').textContent=mp.on?'Вдвох: '+(mp.peer||'на зв\'язку'):'Грати вдвох'}
+function rpPanel(k){const p=$('rpPanel'),b=$('rpPBody'),s=rpS();p.style.display='grid';let h='';
+ if(k==='act'){$('rpPT').textContent='Дії';h='<div class="rpGrid">'+ACTS.map(a=>'<button data-ra="'+a[0]+'">'+a[1]+'</button>').join('')+'</div>'}
+ if(k==='say'){$('rpPT').textContent='Сказати';h='<div class="rpGrid">'+QUICK.map(q=>'<button data-rq="'+q+'">'+q+'</button>').join('')+'</div><div class="rpRow"><input id="rpIn" maxlength="80" placeholder="Свій текст..."><button data-rsend="1">Сказати</button></div>'}
+ if(k==='food'){$('rpPT').textContent='Їжа · ситість '+s.full+'%';const items=FOOD.filter(q=>s.inv[q.id]>0);h=items.length?'<div class="rpList">'+items.map(q=>'<div><b>'+q.n+' ×'+s.inv[q.id]+'</b><span>+'+q.f+'% ситості</span><button data-reat="'+q.id+'">З\'їсти</button><button data-rdrop="'+q.id+'">Покласти</button></div>').join('')+'</div>':'<p>У тебе немає їжі. Купи щось у Котомаркеті на вулиці!</p>'}
+ if(k==='shop'){$('rpPT').textContent='Котомаркет · у тебе '+fmt(S.t)+' тапів';h='<div class="rpList">'+FOOD.map(q=>'<div><b>'+q.n+(s.inv[q.id]?' (є '+s.inv[q.id]+')':'')+'</b><span>+'+q.f+'% ситості</span><button data-rbuy="'+q.id+'"'+(S.t<q.p?' disabled':'')+'>'+fmt(q.p)+'</button></div>').join('')+'</div>'}
+ if(k==='mp'){$('rpPT').textContent='Гра вдвох';const can=!!(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.mp);
+  h=can?'<p>Обидва телефони мають бути поруч з увімкненими Wi-Fi і Bluetooth (інтернет не потрібен). Один натискає «Створити кімнату», другий «Приєднатися».</p><p class="rpSt">Стан: <b id="rpMpSt">'+mp.stTxt+'</b></p><div class="rpGrid"><button data-rmp="host">Створити кімнату</button><button data-rmp="join">Приєднатися</button><button data-rmp="leave">Вийти з гри вдвох</button></div><p class="mini">Під час першого запуску iPhone спитає дозвіл на «локальну мережу». Натисни «Дозволити».</p>'
+  :'<p>Гра вдвох працює тільки в застосунку на iPhone, а не тут, у браузері.</p>'}
+ b.innerHTML=h;p.dataset.k=k}
+$('rpPanel').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const s=rpS();
+ if(b.id==='rpPX'){$('rpPanel').style.display='none';return}
+ if(b.dataset.ra){rpAct(b.dataset.ra);$('rpPanel').style.display='none'}
+ if(b.dataset.rq){rpSay(b.dataset.rq);$('rpPanel').style.display='none'}
+ if(b.dataset.rsend){const v=$('rpIn').value.trim();if(v){rpSay(v.slice(0,80));$('rpPanel').style.display='none'}}
+ if(b.dataset.rbuy){const q=FOOD.find(x=>x.id===b.dataset.rbuy);if(S.t<q.p)return;S.t-=q.p;s.inv[q.id]=(s.inv[q.id]||0)+1;blip(900);save();rpPanel('shop')}
+ if(b.dataset.reat){const q=FOOD.find(x=>x.id===b.dataset.reat);s.inv[q.id]--;s.full=Math.min(100,s.full+q.f);rpSay('Ням-ням! '+q.n+'!');rpAct('purr');save();rpPanel('food')}
+ if(b.dataset.rdrop){const q=FOOD.find(x=>x.id===b.dataset.rdrop);s.inv[q.id]--;const gs=GS(),id=Math.random().toString(36).slice(2,8);let x=rp.x+rp.dir*40;if(rp.area==='flat'&&Math.abs(rp.x-900)<120)x=900;const f={id,item:q.id,area:rp.area,x};rp.food.push(f);mpSend({t:'drop',id,item:q.id,a:rp.area,x:Math.round(x)},1);save();$('rpPanel').style.display='none'}
+ if(b.dataset.rmp)mpCmd(b.dataset.rmp)};
+$('rpPanel').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='rpIn'){const v=e.target.value.trim();if(v){rpSay(v.slice(0,80));$('rpPanel').style.display='none'}}});
+const rH=(id,k)=>{const b=$(id);b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture&&b.setPointerCapture(e.pointerId);if(rp)rp[k]=1;b.classList.add('on')};const up=()=>{if(rp)rp[k]=0;b.classList.remove('on')};b.onpointerup=up;b.onpointercancel=up;b.onlostpointercapture=up};
+rH('rpL','L');rH('rpR','R');
+$('rpJ').onpointerdown=e=>{e.preventDefault();if(rp&&rp.gr){rp.vy=545;rp.act='';blip(500,.05)}};
+$('rpCtx').onclick=()=>doCtx();$('rpBA').onclick=()=>rpPanel('act');$('rpBS').onclick=()=>rpPanel('say');$('rpBF').onclick=()=>rpPanel('food');$('rpMp').onclick=()=>rpPanel('mp');
+$('rpX').onclick=()=>rpClose();$('rpRotX').onclick=()=>rpClose();
+rpc.addEventListener('pointerdown',e=>{if(!rp)return;const gs=GS(),gy=RH*.74,wx=(e.clientX+rp.cam)/gs;for(const n of rp.npcs)if(n.area===rp.area&&Math.abs(n.x-wx)<40&&e.clientY>gy-n.y*gs-80*gs&&e.clientY<gy-n.y*gs+10){n.dir=Math.sign(rp.x-n.x)||1;n.bub={txt:NPCL[Math.random()*NPCL.length|0],t:4};meow();return}});
+addEventListener('keydown',e=>{if(!rp||e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')rp.L=1;if(e.key==='ArrowRight')rp.R=1;if((e.key==='ArrowUp'||e.key===' ')&&rp.gr){rp.vy=545;rp.act=''}if(e.key==='e')doCtx()});
+addEventListener('keyup',e=>{if(!rp)return;if(e.key==='ArrowLeft')rp.L=0;if(e.key==='ArrowRight')rp.R=0});
+/* --- зв'язок між телефонами --- */
+const mp={on:false,peer:null,stTxt:'не підключено'};
+const mpPost=o=>{try{webkit.messageHandlers.mp.postMessage(o)}catch(e){}};
+function mpSend(o,rel){if(mp.on)mpPost({cmd:'send',data:JSON.stringify(o),rel:!!rel})}
+function mpCmd(c){mpPost({cmd:c});if(c==='leave'){mp.on=false;mp.peer=null;if(rp)rp.peer=null;mp.stTxt='не підключено';rpHud();if($('rpMpSt'))$('rpMpSt').textContent=mp.stTxt}}
+window.mpRecv=o=>{try{
+ if(o.ev==='status'){const T={hosting:'кімнату створено, чекаю на друга...',searching:'шукаю кімнату поруч...',found:'знайшов: '+(o.name||''),connecting:'підключаюсь...',connected:'на зв\'язку з '+(o.name||'другом')+'!',disconnected:'зв\'язок втрачено',idle:'не підключено',error:'помилка: '+(o.m||'')};mp.stTxt=T[o.s]||o.s;
+  if(o.s==='connected'){mp.on=true;mp.peer=o.name;toast('Гра вдвох! Друг на зв\'язку');meow();if(rp)mpSend({t:'food',list:rp.food.map(f=>({id:f.id,item:f.item,a:f.area,x:Math.round(f.x)}))},1)}
+  if(o.s==='disconnected'){mp.on=false;if(rp)rp.peer=null;toast('Друг відключився')}
+  if($('rpMpSt'))$('rpMpSt').textContent=mp.stTxt;rpHud();return}
+ if(o.ev!=='data'||!rp)return;const d=JSON.parse(o.d),gs=GS();
+ if(d.t==='st'){if(!rp.peer)rp.peer={dx:d.x,dy:d.y,bub:null};Object.assign(rp.peer,{a:d.a,x:d.x,y:d.y,d:d.d,act:d.act,c:d.c,w:d.w,hd:d.hd,n:d.n})}
+ if(d.t==='say'&&rp.peer)rp.peer.bub={txt:String(d.txt).slice(0,80),t:4.5}
+ if(d.t==='act'&&d.a==='meow')meow();
+ if(d.t==='drop')rp.food.push({id:d.id,item:d.item,area:d.a,x:d.x});
+ if(d.t==='food')for(const f of d.list)if(!rp.food.some(q=>q.id===f.id))rp.food.push({id:f.id,item:f.item,area:f.a,x:f.x});
+ if(d.t==='eat'){const i=rp.food.findIndex(f=>f.id===d.id);if(i>=0)rp.food.splice(i,1)}
+}catch(e){console.error(e)}};
+
 
 /* ===== пачка міні-ігор №2 ===== */
 const drawCatImg=(x,y,h,flip)=>{const im=catImgs[S.cat];if(!im.complete||!im.naturalWidth)return;const w=h*im.naturalWidth/im.naturalHeight;g.save();g.translate(x,y);if(flip)g.scale(-1,1);g.drawImage(im,-w/2,-h,w,h);g.restore()};
