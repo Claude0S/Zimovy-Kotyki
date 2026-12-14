@@ -230,6 +230,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 #rpFull{display:block;height:100%;background:linear-gradient(90deg,#ff8a2a,#ffcf3a)}
 .rpBar{width:70px;height:10px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden;display:inline-block;vertical-align:middle;margin-left:6px}#rpMood{display:block;height:100%;background:linear-gradient(90deg,#ff79b0,#c9a6ff)}
 #rpTop{flex-wrap:wrap}@media (max-width:920px){#rpTaps{display:none}}
+#rpTog{margin-left:auto;background:#ff79b0;color:#3a0018;border-radius:99px;padding:8px 14px;font-weight:700;min-height:40px}
+#rpTog+#rpMp{margin-left:0}
 #rpMp{margin-left:auto;background:#ffcf3a;color:#3a2600;border-radius:99px;padding:8px 14px;font-weight:700;min-height:40px}
 #rpCtl{position:absolute;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
 #rpCtl div{display:flex;gap:8px;align-items:flex-end}
@@ -252,7 +254,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
 <div id="rp">
  <div class="rot"><div><i></i><b>Поверни телефон горизонтально</b><p class="mini">Котяче життя грається лежачи</p><button id="rpRotX">Вийти</button></div></div>
  <canvas id="rpc"></canvas>
- <div id="rpTop"><button id="rpX" aria-label="Вийти">×</button><span class="rpChip" id="rpArea"></span><span class="rpChip">Ситість<i id="rpFullW"><b id="rpFull"></b></i></span><span class="rpChip">Настрій<i id="rpFullW2" class="rpBar"><b id="rpMood"></b></i></span><span class="rpChip" id="rpTaps"></span><button id="rpMp"></button></div>
+ <div id="rpTop"><button id="rpX" aria-label="Вийти">×</button><span class="rpChip" id="rpArea"></span><span class="rpChip">Ситість<i id="rpFullW"><b id="rpFull"></b></i></span><span class="rpChip">Настрій<i id="rpFullW2" class="rpBar"><b id="rpMood"></b></i></span><span class="rpChip" id="rpClock"></span><span class="rpChip" id="rpTaps"></span><button id="rpTog" style="display:none">Разом</button><button id="rpMp"></button></div>
  <button id="rpCtx"></button>
  <div id="rpCtl"><div><button id="rpL" aria-label="Ліворуч">◀</button><button id="rpR" aria-label="Праворуч">▶</button></div><div class="sm"><button id="rpBA">Дії</button><button id="rpBS">Сказати</button><button id="rpBF">Сумка</button></div><div><button id="rpJ" aria-label="Стрибок">▲</button></div></div>
  <div id="rpPanel"><div><div id="rpPH"><h3 id="rpPT"></h3><button id="rpPX" aria-label="Закрити">×</button></div><div id="rpPBody"></div></div></div>
@@ -1057,19 +1059,9 @@ AREAS.cinema=R_({W:1400,floor:'#3b2457',dark:1,rooms:[[0,1400,'#24163a','none','
 AREAS.granny_in=R_({W:1500,floor:'#b5652a',rooms:[[0,1500,'#efe4cf','damask','Бабусина хата']],props:[['door',60],['chandelier',520],['wallrug',220,300],['redsofa',200,320,55],['lace',640],['servant',860,170,170],['oldtv',1080],['fern',1190],['piestable',1290,170,78],['rocking',1440],['floorrug',600]],spots:[{x:70,k:'door',to:'street',label:'Вийти на вулицю'},{x:1370,k:'gran',label:'Попросити пиріжок'},{x:1080,k:'tvwatch',label:'Дивитися телевізор'}],npcs:[{n:'Бабусин кіт',ci:5,x:430,lines:['Бабуся вже спекла пиріжки!','Сідай на килим, тут тепло.','Не чіпай мій телевізор!']}]});
 AREAS.cabin=R_({W:1300,floor:'#6b4a2b',warm:1,rooms:[[0,1300,'#8a5a3b','logs','Лісова хатинка']],props:[['door',60],['cabwindow',230],['fireplace',480,260],['woodpile',780,90,40],['armchair',900,110,50],['lanterntable',1040,80,70],['braidrug',700],['shelf',1150,110,170]],spots:[{x:70,k:'door',to:'street',label:'Вийти на вулицю'},{x:610,k:'warm',label:'Погрітися біля каміна'}]});
 AREAS.blanket=R_({W:900,photo:'--bgb',spots:[{x:450,k:'blanketout',label:'Вилізти з-під ковдри'}]});
-for(const k in AREAS){const A=AREAS[k];if(!A.props)continue;for(const p of A.props){const [t,x,w,h]=p;
- if(['table','ctable','shelf','sofa','chair','fridge','stove','bed','bath','sink','counter','display','oven','fridge2','vetbed','desk','seats','popcorn','aquarium','redsofa','piestable','woodpile','armchair','lanterntable'].includes(t)&&h)A.plat.push({x,w,h});
- if(t==='servant'){A.plat.push({x,w,h:80},{x,w,h})}
- if(t==='oldtv')A.plat.push({x,w:110,h:62});
- if(t==='rocking')A.plat.push({x:x-10,w:90,h:46});
- if(t==='fireplace')A.plat.push({x:x-15,w:w+30,h:150});
- if(t==='sofa')A.plat.push({x,w:w||260,h:55});
- if(t==='shelfi'){A.plat.push({x,w,h:70},{x,w,h})}
- if(t==='cattree'){A.plat.push({x:x-10,w:70,h:60},{x:x+50,w:70,h:120},{x:x-10,w:70,h:180})}
- if(t==='bookshelf'){A.plat.push({x,w,h:80},{x,w,h:160},{x,w,h:230})}
- if(t==='wardrobe')A.plat.push({x,w:w||120,h:200})}}
+for(const k in AREAS){const A=AREAS[k];if(A.props)regPlat(A)}
 const PHOTO={};const photoImg=v=>{if(PHOTO[v])return PHOTO[v];const s=getComputedStyle(document.documentElement).getPropertyValue(v).trim().replace(/^url\(["']?/,'').replace(/["']?\)$/,'');const i=new Image();i.src=s;return PHOTO[v]=i};
-const rpS=()=>{S.rp=S.rp||{};const d={inv:{fish:2},full:70,mood:70,area:'flat',x:300};for(const k in d)if(S.rp[k]==null)S.rp[k]=d[k];if(!AREAS[S.rp.area])S.rp.area='flat';return S.rp};
+const rpS=()=>{S.rp=S.rp||{};const d={inv:{fish:2},full:70,mood:70,area:'flat',x:300,homes:{},decor:{},snowmen:[],q:{},qf:{},kitten:0};for(const k in d)if(S.rp[k]==null)S.rp[k]=d[k];if(!AREAS[S.rp.area])S.rp.area='flat';return S.rp};
 let rp=null;
 const wearCache={};
 function wearImg(ci,on,hid){const key=ci+'|'+JSON.stringify(on||{})+'|'+JSON.stringify(hid||{});if(wearCache[key])return wearCache[key];const im=catImgs[ci];if(!im||!im.naturalWidth)return null;
@@ -1080,6 +1072,7 @@ function rpOpen(){initAudio();close();const s=rpS();cancelAnimationFrame(raf);
  const npcs=Array.from({length:20},(_,i)=>mkNpc(i));
  for(const k in AREAS)for(const q of (AREAS[k].npcs||[]))npcs.push({n:q.n,ci:q.ci,area:k,x:q.x,y:0,vy:0,dir:-1,st:q.sit?'sit':'idle',stT:1e9,fixed:1,cash:q.cash,lines:q.lines,bub:null,talkT:rnd(8,16)});
  rp={area:s.area,x:s.x,y:0,vy:0,vx:0,dir:1,L:0,R:0,act:'',actT:0,bub:null,t:0,cam:0,npcs,food:[],toy:null,fade:0,flakes:Array.from({length:70},()=>({x:Math.random(),y:Math.random(),v:rnd(.03,.08)})),peer:null,sendT:0,fullT:0};
+ for(const k in AREAS)if(AREAS[k].props)applyDecor(k);rp.kit={x:rp.x-50,y:0,dir:1,mv:0};
  RP.style.display='block';rpSize();rpHud();lastT=performance.now();raf=requestAnimationFrame(rpLoop);
  if(!S.rp.hello2){S.rp.hello2=1;rpSay('Мяу! Місто стало величезним!')}}
 function rpClose(){if(!rp)return;const s=rpS();s.area=rp.area;s.x=rp.x;save();cancelAnimationFrame(raf);rp=null;RP.style.display='none';$('rpPanel').style.display='none';render()}
@@ -1103,24 +1096,30 @@ function rpStep(dt){const h=rp,gs=GS(),A=AREAS[h.area],s=rpS();h.t+=dt;h.fade=Ma
  for(const n of h.npcs){if(n.area!==h.area)continue;n.talkT-=dt;
   if(!n.fixed){n.stT-=dt;const fd=h.food.find(f=>f.area===n.area&&Math.abs(f.x-n.x)<260);
    if(fd){n.dir=Math.sign(fd.x-n.x)||1;if(Math.abs(fd.x-n.x)>20)n.x+=n.dir*90*dt;else{h.food.splice(h.food.indexOf(fd),1);n.bub={txt:'Ням-ням! Дякую!',t:3};mpSend({t:'eat',id:fd.id},1)}}
+   else if(nightK()>.7&&n.area==='street'){n.st='lie';if(!n.bub&&Math.random()<dt*.05)n.bub={txt:'Zzz...',t:2}}
    else{if(n.stT<=0){n.st=['walk','walk','walk','idle','sit','lie'][Math.random()*6|0];n.stT=rnd(2,6);if(Math.random()<.5)n.dir*=-1}if(n.st==='walk')n.x+=n.dir*70*dt;if(n.x<40){n.x=40;n.dir=1}if(n.x>A.W-40){n.x=A.W-40;n.dir=-1}}
    physics(n,dt,A)}else{n.dir=Math.sign(h.x-n.x)||-1;if(n.cash){const top=Math.max(0,...A.plat.filter(p=>n.x>p.x&&n.x<p.x+p.w).map(p=>p.h));n.y=top}}
   if(n.talkT<=0){n.talkT=rnd(10,22);if(Math.abs(n.x-h.x)*gs<RW)n.bub={txt:npcLine(n),t:4}}
   if(n.bub){n.bub.t-=dt;if(n.bub.t<=0)n.bub=null}}
  h.cam+=((h.x*gs-RW/2)-h.cam)*Math.min(1,dt*6);h.cam=Math.max(0,Math.min(Math.max(0,A.W*gs-RW),h.cam));
- for(const f of h.flakes){f.y+=f.v*dt;f.x+=Math.sin(h.t+f.y*9)*.0008;if(f.y>1){f.y=0;f.x=Math.random()}}
+ WX.t-=dt;if(WX.t<=0){WX.k=['snow','snow','blizzard','clear','clear'][Math.random()*5|0];WX.t=rnd(150,320)}
+ for(const f of h.flakes){const bz=WX.k==='blizzard';f.y+=f.v*dt*(bz?3.2:1);f.x+=bz?dt*.25:Math.sin(h.t+f.y*9)*.0008;if(f.x>1)f.x-=1;if(f.y>1){f.y=0;f.x=Math.random()}}
+ {const k=h.kit;if(k){const tx=h.x-h.dir*55,d=tx-k.x;k.mv=Math.abs(d)>8;if(k.mv){k.dir=Math.sign(d);k.x+=Math.sign(d)*Math.min(Math.abs(d),(Math.abs(d)>200?600:300)*dt)}k.y+=(h.y-k.y)*Math.min(1,dt*6)}}
+ {const pe=h.peer,tb=$('rpTog'),show=mp.on&&pe&&pe.a===h.area&&Math.abs(pe.x-h.x)<160;tb.style.display=show?'block':'none'}
+ {const hh=dayH(),hm=String(Math.floor(hh)).padStart(2,'0')+':'+String(Math.floor((hh%1)*60)).padStart(2,'0'),ct=hm+(h.area==='street'?' · '+WXN[WX.k]:'');if($('rpClock').textContent!==ct)$('rpClock').textContent=ct}
  const pe=h.peer;if(pe){pe.dx+=(pe.x-pe.dx)*Math.min(1,dt*10);pe.dy+=(pe.y-pe.dy)*Math.min(1,dt*10);if(pe.bub){pe.bub.t-=dt;if(pe.bub.t<=0)pe.bub=null}}
- h.sendT-=dt;if(h.sendT<=0&&mp.on){h.sendT=.07;mpSend({t:'st',a:h.area,x:Math.round(h.x),y:Math.round(h.y),d:h.dir,act:h.act,c:S.cat,w:(S.wd&&S.wd.on)||{},hd:(S.wd&&S.wd.hid)||{},n:S.name||'Кіт',ty:h.toy?h.toy.id:''})}
+ h.sendT-=dt;if(h.sendT<=0&&mp.on){h.sendT=.07;mpSend({t:'st',a:h.area,x:Math.round(h.x),y:Math.round(h.y),d:h.dir,act:h.act,c:S.cat,w:(S.wd&&S.wd.on)||{},hd:(S.wd&&S.wd.hid)||{},n:S.name||'Кіт',ty:h.toy?h.toy.id:'',k:rpS().kitten?1:0})}
  updCtx()}
 const npcLine=n=>{if(n.lines)return n.lines[Math.random()*n.lines.length|0];if(n.cash){const a=AREAS[rp.area].spots.find(s=>s.k==='counter');const sh=a&&a.shop;return['Чим можу допомогти?','Заходь до каси, все свіже!','Сьогодні в нас знижки... жартую!','Мяу, вітаю в '+(SHOPN[sh]||'магазині')+'!'][Math.random()*4|0]}return NPCL[Math.random()*NPCL.length|0]};
 function nearSpot(){const h=rp,A=AREAS[h.area];let best=null,bd=70;
- for(const sp of A.spots){const d=Math.abs(sp.x-h.x);if(d<bd&&h.y<40){bd=d;best={k:sp.k,sp,label:sp.label}}}
+ for(const sp of A.spots){const d=Math.abs(sp.x-h.x);if(d<bd&&h.y<40){bd=d;best={k:sp.k,sp,label:sp.k==='house'?houseLabel(sp):sp.label}}}
+ best=rp3Near(h,bd,best);
  for(const f of h.food)if(f.area===h.area){const d=Math.abs(f.x-h.x);if(d<bd){bd=d;best={k:'food',f,label:(ITEMS[f.item].k==='drink'?'Випити: ':'З\'їсти: ')+ITEMS[f.item].n.toLowerCase()}}}
  for(const n of h.npcs)if(n.area===h.area&&!n.cash){const d=Math.abs(n.x-h.x);if(d<bd){bd=d;best={k:'npc',n,label:'Поговорити: '+n.n}}}
  return best}
 let ctxCur=null;function updCtx(){const n=nearSpot(),b=$('rpCtx');const k=n?n.label:'';if(b.textContent!==k)b.textContent=k;b.style.display=n?'block':'none';ctxCur=n}
-function doCtx(){const n=ctxCur,h=rp,s=rpS();if(!n)return;const sp=n.sp;
- if(n.k==='door'){if(sp.to==='street'){const b=CITY.find(q=>q.to===h.area);goArea('street',b?b.x+b.dx:400)}else goArea(sp.to,sp.sx||120)}
+function doCtx(){const n=ctxCur,h=rp,s=rpS();if(!n)return;const sp=n.sp;if(rp3Ctx(n))return;
+ if(n.k==='door'){if(sp.to==='street'){const b=CITY.find(q=>q.to===h.area||('home_'+q.hid)===h.area);goArea('street',b?b.x+b.dx:400)}else goArea(sp.to,sp.sx||120)}
  else if(n.k==='counter')rpPanel('shop',sp.shop);
  else if(n.k==='bus')rpPanel('bus');
  else if(n.k==='closet')rpPanel('closet');
@@ -1145,7 +1144,7 @@ function useItem(id){const s=rpS(),q=ITEMS[id];if(!q||!(s.inv[id]>0))return;s.in
 function eatFloor(f){const h=rp,q=ITEMS[f.item];h.food.splice(h.food.indexOf(f),1);const s=rpS();s.full=Math.min(100,s.full+q.f);s.mood=Math.min(100,s.mood+q.m);rpSay((q.k==='drink'?'Сьорб! ':'Ням-ням! ')+q.n+'!');rpAct('purr');mpSend({t:'eat',id:f.id},1);save()}
 function rpSay(txt){if(!rp)return;rp.bub={txt,t:4.5};mpSend({t:'say',txt},1)}
 function rpAct(a){const h=rp;if(a==='stand'){h.act='';mpSend({t:'act',a:''},1);return}h.act=a;h.actT=['meow','purr','hiss','wave','beg'].includes(a)?2.2:['spin','roll'].includes(a)?1.2:['stretch','scratchme'].includes(a)?1.6:0;
- if(a==='meow'){meow();rpSay('Мяу!')}if(a==='purr')blip(90,.6);if(a==='hiss'){blip(1600,.3);rpSay('Шшшш!')}if(a==='wave')rpSay('Привіт!');if(a==='beg')rpSay('Мяу? Дай поїсти!');if(a==='dance')rpSay('Тиц-тиц!');
+ if(a==='meow'){meow();rpSay('Мяу!')}if(a==='purr')blip(90,.6);if(a==='hiss'){blip(1600,.3);rpSay('Шшшш!')}if(a==='wave')rpSay('Привіт!');if(a==='beg')rpSay('Мяу? Дай поїсти!');if(a==='dance'){rpSay('Тиц-тиц!');const ss=rpS();if(ss.q.push==='active'&&h.npcs.some(n=>n.n==='Пушок'&&n.area===h.area&&Math.abs(n.x-h.x)<160)){ss.qf.push=1;setTimeout(()=>rpSay('Пушку сподобалось! Треба поговорити з ним.'),1500)}}
  const s=rpS();if(['dance','spin','roll','purr'].includes(a))s.mood=Math.min(100,s.mood+2);mpSend({t:'act',a},1)}
 /* --- малювання --- */
 function drawToy(c,id,x,y,gs,t){const q=ITEMS[id];if(!q)return;c.save();
@@ -1200,7 +1199,7 @@ function facade(c,b,X,gy,gs,t){const x=X(b.x),w=b.w*gs,h=b.h*gs,top=gy-h;
   if(b.k==='cinema'){for(let i=0;i<14;i++){c.fillStyle=((i+(t*6|0))%3)?'#ffcf3a':'#fff7c8';c.beginPath();c.arc(x+15*gs+i*(w-30*gs)/13,top+sb+6*gs,4*gs,0,7);c.fill()}c.fillStyle='#e53945';c.fillRect(wx,wy-30*gs,40*gs,50*gs)}}
  c.fillStyle='rgba(20,30,60,.85)';c.fillRect(x+b.dx*gs-30*gs,gy-100*gs,60*gs,100*gs);c.fillStyle='#ffcf3a';c.beginPath();c.arc(x+b.dx*gs+20*gs,gy-50*gs,3*gs,0,7);c.fill()}
 function drawStreet(c,cam,gs,gy,t){let g2=c.createLinearGradient(0,0,0,gy);g2.addColorStop(0,'#0b1430');g2.addColorStop(1,'#2a3d66');c.fillStyle=g2;c.fillRect(0,0,RW,RH);
- c.fillStyle='#fdf3c0';c.beginPath();c.arc(RW*.85,RH*.14,22*gs,0,7);c.fill();
+ c.fillStyle='#fdf3c0';c.beginPath();c.arc(RW*.85,RH*.14,22*gs,0,7);c.fill();nightOverlay(c,gy);if(nightK()<.5){c.fillStyle='#ffe27a';c.beginPath();c.arc(RW*.18,RH*.16,26*gs,0,7);c.fill()}
  for(let i=0;i<120;i++){const bw=(80+(i*53)%70)*gs,bh=(120+(i*97)%140)*gs,x=i*110*gs-cam*.35;if(x<-bw||x>RW)continue;c.fillStyle='#1a2747';c.fillRect(x,gy-bh,bw,bh);c.fillStyle='rgba(255,210,120,.5)';for(let wy=gy-bh+12*gs;wy<gy-20*gs;wy+=22*gs)for(let wx=x+10*gs;wx<x+bw-14*gs;wx+=20*gs)if(((wx*7+wy*3)|0)%5<2)c.fillRect(wx,wy,8*gs,10*gs)}
  const X=v=>v*gs-cam;
  /* парк: ялинки та ставок */
@@ -1273,6 +1272,10 @@ function drawProp(c,p,X,gy,gs,t,A){const [k,x0,w0,h0,x4]=p,x=X(x0),w=(w0||100)*g
  case 'armchair':box(x,gy-h,w,h,'#6b3e22');box(x+w-14*gs,gy-120*gs,14*gs,120*gs,'#6b3e22');c.fillStyle='#e8dcc4';c.beginPath();c.moveTo(x+w-6*gs,gy-122*gs);c.quadraticCurveTo(x+w*.2,gy-70*gs,x+10*gs,gy-h-4*gs);c.lineTo(x+w*.1,gy+0);c.lineTo(x+w*.3,gy);c.quadraticCurveTo(x+w*.5,gy-h+10*gs,x+w,gy-60*gs);c.fill();c.strokeStyle='rgba(150,120,90,.4)';c.lineWidth=2*gs;for(let i=0;i<5;i++){c.beginPath();c.moveTo(x+w*.15+i*14*gs,gy-h+6*gs);c.lineTo(x+w*.12+i*14*gs,gy-4*gs);c.stroke()}break;
  case 'lanterntable':box(x,gy-h,w,10*gs,'#7a4e3b');box(x+8*gs,gy-h,8*gs,h,'#5a3a22');box(x+w-16*gs,gy-h,8*gs,h,'#5a3a22');box(x+w-30*gs,gy-h-46*gs,22*gs,46*gs,'#b8860b');c.fillStyle='rgba(255,210,120,'+(.8+.15*Math.sin(t*7))+')';c.fillRect(x+w-27*gs,gy-h-40*gs,16*gs,30*gs);c.fillStyle='rgba(255,200,100,.15)';c.beginPath();c.arc(x+w-19*gs,gy-h-25*gs,70*gs,0,7);c.fill();box(x+10*gs,gy-h-20*gs,18*gs,20*gs,'#d9823a');break;
  case 'braidrug':for(let i=0;i<5;i++){c.strokeStyle=['#8a7a6a','#c8b8a0','#6a5a4a','#b0a090','#8a7a6a'][i];c.lineWidth=4*gs;c.beginPath();c.ellipse(x,gy+12*gs,(180-i*30)*gs,(12-i*2)*gs,0,0,7);c.stroke()}break;
+ case 'catbed':c.fillStyle='#8e5bd8';c.beginPath();c.ellipse(x+w/2,gy-7*gs,w/2,14*gs,0,0,7);c.fill();c.fillStyle='#c9a6ff';c.beginPath();c.ellipse(x+w/2,gy-11*gs,w*.4,8*gs,0,0,7);c.fill();break;
+ case 'cbox':box(x,gy-h,w,h,'#c89a5a');box(x,gy-h,w,8*gs,'#a87a3a');c.fillStyle='#8a5a2a';c.beginPath();c.moveTo(x,gy-h);c.lineTo(x-14*gs,gy-h-18*gs);c.lineTo(x+20*gs,gy-h);c.fill();break;
+ case 'garland':for(let i=0;i<14;i++){const gx=x+i*(w/14),gyy=gy-240*gs+Math.sin(i*.9)*10*gs;c.fillStyle=['#ff3d6e','#ffcf3a','#7fd0ff','#9be7a8'][(i+(t*3|0))%4];c.beginPath();c.arc(gx,gyy,5*gs,0,7);c.fill()}c.strokeStyle='#2a5a3a';c.lineWidth=1.5;c.beginPath();for(let i=0;i<14;i++)c.lineTo(x+i*(w/14),gy-240*gs+Math.sin(i*.9)*10*gs);c.stroke();break;
+ case 'xmas':{const cx=x+w/2;box(cx-6*gs,gy-26*gs,12*gs,26*gs,'#5a3d2b');for(let i=0;i<3;i++){c.fillStyle='#1f6a3a';c.beginPath();c.moveTo(cx-(60-i*14)*gs,gy-(20+i*40)*gs);c.lineTo(cx,gy-(90+i*40)*gs);c.lineTo(cx+(60-i*14)*gs,gy-(20+i*40)*gs);c.fill()}for(let i=0;i<10;i++){c.fillStyle=['#ff3d6e','#ffcf3a','#7fd0ff'][(i+(t*3|0))%3];c.beginPath();c.arc(cx+Math.sin(i*2.1)*(40-i*3)*gs,gy-(30+i*13)*gs,3.5*gs,0,7);c.fill()}c.fillStyle='#ffcf3a';c.beginPath();c.arc(cx,gy-172*gs,8*gs,0,7);c.fill();box(cx-40*gs,gy-18*gs,20*gs,18*gs,'#e53945');box(cx+18*gs,gy-16*gs,18*gs,16*gs,'#2f6fe0');break}
  case 'popcorn':box(x,gy-h,w,h,'#e53945');box(x+10*gs,gy-h-60*gs,w-20*gs,60*gs,'rgba(255,255,255,.3)');c.fillStyle='#fff7c8';for(let i=0;i<10;i++){c.beginPath();c.arc(x+18*gs+(i*13%(w/gs-36))*gs,gy-h-10*gs-(i%3)*8*gs,5*gs,0,7);c.fill()}break;
  }}
 function drawRoom(c,A,cam,gs,gy,t){const X=v=>v*gs-cam;
@@ -1292,15 +1295,18 @@ function drawRoom(c,A,cam,gs,gy,t){const X=v=>v*gs-cam;
  for(const p of A.props){const x=X(p[1]);if(x>RW+60||x+700*gs<-60)continue;drawProp(c,p,X,gy,gs,t,A)}
  if(A.warm){const fp=A.props.find(p=>p[0]==='fireplace');if(fp){const fx=X(fp[1]+fp[2]/2),g3=c.createRadialGradient(fx,gy-50*gs,10,fx,gy-50*gs,420*gs);g3.addColorStop(0,'rgba(255,150,50,'+(.32+.06*Math.sin(t*9))+')');g3.addColorStop(1,'rgba(255,150,50,0)');c.fillStyle=g3;c.fillRect(0,0,RW,RH)}}}
 function rpDraw(){const h=rp,c=rx,gs=GS(),gy=RH*.74,cam=h.cam,A=AREAS[h.area];
- if(h.area==='street')drawStreet(c,cam,gs,gy,h.t);else drawRoom(c,A,cam,gs,gy,h.t);
+ if(h.area==='street'){drawStreet(c,cam,gs,gy,h.t);drawRP3Street(c,v=>v*gs-cam,gy,gs,h.t)}else drawRoom(c,A,cam,gs,gy,h.t);
  for(const f of h.food)if(f.area===h.area){const q=ITEMS[f.item],x=f.x*gs-cam;if(f.item==='fish')drawFish(x,gy-6*gs,10*gs,0);else if(q.k==='drink'){c.fillStyle='#fff';c.fillRect(x-7*gs,gy-18*gs,14*gs,18*gs);c.fillStyle=q.c;c.fillRect(x-5*gs,gy-14*gs,10*gs,12*gs)}else{c.fillStyle=q.c;c.beginPath();c.ellipse(x,gy-6*gs,12*gs,7*gs,0,0,7);c.fill();c.strokeStyle='rgba(0,0,0,.3)';c.stroke()}}
  const ch=72*gs;
  for(const n of h.npcs)if(n.area===h.area){const x=n.x*gs-cam;if(x<-80||x>RW+80)continue;drawCatAt(c,n.ci,null,null,x,gy-n.y*gs,ch*.92,n.dir,n.st==='sit'?'sit':n.st==='lie'?'lie':'',h.t,n.n)}
  const pe=h.peer;if(pe&&pe.a===h.area){if(pe.ty)drawToy(c,pe.ty,pe.dx*gs-cam,gy-pe.dy*gs,gs,h.t);drawCatAt(c,pe.c,pe.w,pe.hd,pe.dx*gs-cam,gy-pe.dy*gs,ch,pe.d,pe.act,h.t,pe.n||'Друг')}
  const bob=h.gr&&(h.R||h.L)?Math.abs(Math.sin(h.t*14))*3*gs:0;
  if(h.toy)drawToy(c,h.toy.id,h.x*gs-cam,gy-h.y*gs,gs,h.t);
+ if(rpS().kitten&&h.kit)drawKit(c,h.kit.x*gs-cam,gy-h.kit.y*gs,h.kit.dir,gs,h.t,h.kit.mv);
+ if(pe&&pe.a===h.area&&pe.k)drawKit(c,(pe.dx-pe.d*55)*gs-cam,gy,pe.d,gs,h.t,0);
+ {const ss=rpS();for(const n of h.npcs)if(n.area===h.area){const q=qOf(n.n);if(q&&ss.q[q.id]!=='done'){const x=n.x*gs-cam,y=gy-n.y*gs-ch-34*gs;c.fillStyle=ss.q[q.id]==='active'?(qReady(q)?'#2fae61':'#9aa3ad'):'#ffcf3a';c.beginPath();c.arc(x,y,11*gs,0,7);c.fill();c.fillStyle='#11131a';c.font='900 '+15*gs+'px Rubik,sans-serif';c.textAlign='center';c.fillText(ss.q[q.id]==='active'?(qReady(q)?'✓':'…'):'!',x,y+5*gs)}}}
  drawCatAt(c,S.cat,(S.wd&&S.wd.on)||{},(S.wd&&S.wd.hid)||{},h.x*gs-cam,gy-h.y*gs-bob,ch,h.dir,h.act,h.t,S.name||'Я');
- if(h.area==='street'){c.fillStyle='rgba(255,255,255,.85)';for(const f of h.flakes)c.fillRect(f.x*RW,f.y*RH,2,2)}
+ drawWeather(c,gs);
  for(const n of h.npcs)if(n.area===h.area&&n.bub)bubble(c,n.bub.txt,n.x*gs-cam,gy-n.y*gs-ch*.92-14*gs);
  if(pe&&pe.a===h.area&&pe.bub)bubble(c,pe.bub.txt,pe.dx*gs-cam,gy-pe.dy*gs-ch-14*gs);
  if(h.bub)bubble(c,h.bub.txt,h.x*gs-cam,gy-h.y*gs-ch-14*gs);
@@ -1312,7 +1318,7 @@ function rpDraw(){const h=rp,c=rx,gs=GS(),gy=RH*.74,cam=h.cam,A=AREAS[h.area];
 /* --- панелі --- */
 function rpHud(){$('rpMp').textContent=mp.on?'Вдвох: '+(mp.peer||'на зв\'язку'):'Грати вдвох'}
 let bagTab='food';
-function rpPanel(k,arg){const p=$('rpPanel'),b=$('rpPBody'),s=rpS();p.style.display='grid';let h='';
+function rpPanel(k,arg){const p=$('rpPanel'),b=$('rpPBody'),s=rpS();p.style.display='grid';let h='';const r3=rp3Panel(k,arg,s);if(r3!=null){b.innerHTML=r3;p.dataset.k=k;p.dataset.arg=arg==null?'':arg;return}
  if(k==='act'){$('rpPT').textContent='Дії';h='<div class="rpGrid">'+ACTS.map(a=>'<button data-ra="'+a[0]+'">'+a[1]+'</button>').join('')+'</div>'}
  if(k==='say'){$('rpPT').textContent='Сказати';h='<div class="rpGrid">'+QUICK.map(q=>'<button data-rq="'+q+'">'+q+'</button>').join('')+'</div><div class="rpRow"><input id="rpIn" maxlength="80" placeholder="Свій текст..."><button data-rsend="1">Сказати</button></div>'}
  if(k==='bag'){$('rpPT').textContent='Сумка · ситість '+s.full+'% · настрій '+s.mood+'%';const tabs=[['food','Їжа'],['drink','Напої'],['toy','Іграшки'],['med','Аптечка']];
@@ -1320,19 +1326,20 @@ function rpPanel(k,arg){const p=$('rpPanel'),b=$('rpPBody'),s=rpS();p.style.disp
   const items=Object.keys(ITEMS).filter(id=>ITEMS[id].k===bagTab&&s.inv[id]>0);
   h+=items.length?'<div class="rpList">'+items.map(id=>{const q=ITEMS[id];return'<div><b>'+q.n+' ×'+s.inv[id]+'</b><span>'+(q.f?'+'+q.f+'% ситості ':'')+(q.m?'+'+q.m+'% настрою':'')+'</span><button data-ruse="'+id+'">'+({food:'З\'їсти',drink:'Випити',toy:'Грати',med:'Застосувати'})[q.k]+'</button>'+(q.k==='food'||q.k==='drink'?'<button data-rdrop="'+id+'">Покласти</button>':'')+'</div>'}).join('')+'</div>':'<p>Тут порожньо. Усе це продається в магазинах міста!</p>'}
  if(k==='shop'){if(arg==='boutique'){$('rpPT').textContent=SHOPN.boutique+' · '+fmt(S.t)+' тапів';S.wd=S.wd||{own:{},on:{}};h='<div class="rpList">'+WITEMS.map(it=>{const o=S.wd.own[it.id];return'<div><b>'+it.n+'</b><span>'+WSLOT[it.slot]+'</span>'+(o?'<button disabled>Є</button>':'<button data-rwb="'+it.id+'"'+(S.t<it.p?' disabled':'')+'>'+fmt(it.p)+'</button>')+'</div>'}).join('')+'</div>'}
-  else{$('rpPT').textContent=SHOPN[arg]+' · '+fmt(S.t)+' тапів';h='<div class="rpList">'+SHOPS[arg].map(id=>{const q=ITEMS[id];return'<div><b>'+q.n+(s.inv[id]?' (є '+s.inv[id]+')':'')+'</b><span>'+(q.f?'+'+q.f+'% ситості ':'')+(q.m?'+'+q.m+'% настрою':'')+'</span><button data-rbuy="'+id+'"'+(S.t<q.p?' disabled':'')+'>'+fmt(q.p)+'</button></div>'}).join('')+'</div>'}}
+  else{$('rpPT').textContent=SHOPN[arg]+' · '+fmt(S.t)+' тапів';h='<div class="rpList">'+SHOPS[arg].map(id=>{const q=ITEMS[id];if(id==='kitten')return'<div><b>Котеня</b><span>ходитиме за тобою всюди</span>'+(s.kitten?'<button disabled>Є</button>':'<button data-rbuy="kitten"'+(S.t<q.p?' disabled':'')+'>'+fmt(q.p)+'</button>')+'</div>';return'<div><b>'+q.n+(s.inv[id]?' (є '+s.inv[id]+')':'')+'</b><span>'+(q.f?'+'+q.f+'% ситості ':'')+(q.m?'+'+q.m+'% настрою':'')+'</span><button data-rbuy="'+id+'"'+(S.t<q.p?' disabled':'')+'>'+fmt(q.p)+'</button></div>'}).join('')+'</div>'}}
  if(k==='closet'){$('rpPT').textContent='Переодягнутися';S.wd=S.wd||{own:{},on:{}};const own=WITEMS.filter(it=>S.wd.own[it.id]);h=own.length?'<div class="rpList">'+own.map(it=>{const u=S.wd.on[it.slot]===it.id;return'<div><b>'+it.n+'</b><span>'+WSLOT[it.slot]+'</span><button data-rwear="'+it.id+'">'+(u?'Зняти':'Вдягти')+'</button></div>'}).join('')+'</div>':'<p>У шафі порожньо. Одяг продається в бутику «Модний хвіст» у Центрі!</p>'}
  if(k==='bus'){$('rpPT').textContent='Автобус: куди їдемо?';h='<div class="rpGrid">'+BUS.map((q,i)=>'<button data-rbus="'+i+'">'+q.n+'</button>').join('')+'</div>'}
  if(k==='mp'){$('rpPT').textContent='Гра вдвох';const can=!!(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.mp);
   h=can?'<p>Обидва телефони мають бути поруч з увімкненими Wi-Fi і Bluetooth (інтернет не потрібен). Один натискає «Створити кімнату», другий «Приєднатися».</p><p class="rpSt">Стан: <b id="rpMpSt">'+mp.stTxt+'</b></p><div class="rpGrid"><button data-rmp="host">Створити кімнату</button><button data-rmp="join">Приєднатися</button><button data-rmp="leave">Вийти з гри вдвох</button></div><p class="mini">Під час першого запуску iPhone спитає дозвіл на «локальну мережу». Натисни «Дозволити».</p>'
   :'<p>Гра вдвох працює тільки в застосунку на iPhone, а не тут, у браузері.</p>'}
  b.innerHTML=h;p.dataset.k=k;p.dataset.arg=arg||''}
-$('rpPanel').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const s=rpS(),P=$('rpPanel');const hide=()=>P.style.display='none';
+$('rpPanel').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const s=rpS(),P=$('rpPanel');const hide=()=>P.style.display='none';if(rp3Click(b,s))return;
  if(b.id==='rpPX'){hide();return}
  if(b.dataset.ra){rpAct(b.dataset.ra);hide()}
  if(b.dataset.rq){rpSay(b.dataset.rq);hide()}
  if(b.dataset.rsend){const v=$('rpIn').value.trim();if(v){rpSay(v.slice(0,80));hide()}}
  if(b.dataset.bt){bagTab=b.dataset.bt;rpPanel('bag')}
+ if(b.dataset.rbuy==='kitten'){if(s.kitten||S.t<ITEMS.kitten.p)return;S.t-=ITEMS.kitten.p;s.kitten=1;rp.kit={x:rp.x-50,y:0,dir:1,mv:0};meow();toast('У тебе тепер є котеня!');save();rpPanel('shop','pets');return}
  if(b.dataset.rbuy){const q=ITEMS[b.dataset.rbuy];if(S.t<q.p)return;S.t-=q.p;if(q.now){s.full=Math.min(100,s.full+q.f);s.mood=Math.min(100,s.mood+q.m);rpSay('Лікар каже: ти здоровий котик!');hide();save();return}s.inv[b.dataset.rbuy]=(s.inv[b.dataset.rbuy]||0)+1;blip(900);save();rpPanel('shop',P.dataset.arg)}
  if(b.dataset.rwb){const it=WITEMS.find(w=>w.id===b.dataset.rwb);if(S.t<it.p)return;S.t-=it.p;S.wd.own[it.id]=1;S.wd.on[it.slot]=it.id;drawWear();blip(900);rpSay('Нова річ: '+it.n.toLowerCase()+'!');save();rpPanel('shop','boutique')}
  if(b.dataset.rwear){const it=WITEMS.find(w=>w.id===b.dataset.rwear);S.wd.on[it.slot]=S.wd.on[it.slot]===it.id?null:it.id;drawWear();save();rpPanel('closet')}
@@ -1345,11 +1352,106 @@ const rH=(id,k)=>{const b=$(id);b.onpointerdown=e=>{e.preventDefault();b.setPoin
 rH('rpL','L');rH('rpR','R');
 $('rpJ').onpointerdown=e=>{e.preventDefault();if(rp&&rp.gr){rp.vy=545;if(!['play'].includes(rp.act))rp.act='';blip(500,.05)}};
 $('rpCtx').onclick=()=>doCtx();$('rpBA').onclick=()=>rpPanel('act');$('rpBS').onclick=()=>rpPanel('say');$('rpBF').onclick=()=>rpPanel('bag');$('rpMp').onclick=()=>rpPanel('mp');
-$('rpX').onclick=()=>rpClose();$('rpRotX').onclick=()=>rpClose();
+$('rpX').onclick=()=>rpClose();$('rpTog').onclick=()=>rpPanel('tog');$('rpRotX').onclick=()=>rpClose();
 rpc.addEventListener('pointerdown',e=>{if(!rp)return;const gs=GS(),gy=RH*.74,wx=(e.clientX+rp.cam)/gs;for(const n of rp.npcs)if(n.area===rp.area&&Math.abs(n.x-wx)<40&&e.clientY>gy-n.y*gs-80*gs&&e.clientY<gy-n.y*gs+10){n.dir=Math.sign(rp.x-n.x)||1;n.bub={txt:npcLine(n),t:4};meow();return}});
 addEventListener('keydown',e=>{if(!rp||e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')rp.L=1;if(e.key==='ArrowRight')rp.R=1;if((e.key==='ArrowUp'||e.key===' ')&&rp.gr){rp.vy=545;rp.act=''}if(e.key==='e')doCtx()});
 addEventListener('keyup',e=>{if(!rp)return;if(e.key==='ArrowLeft')rp.L=0;if(e.key==='ArrowRight')rp.R=0});
 window.__rp=()=>rp;
+
+
+/* ===== RP: дома, мебель, день/ночь, погода, квесты, котёнок, разом ===== */
+const HOUSE_P=[50000,120000,250000,500000,1000000,2500000,5000000];
+const HWALL=[['#f3e6d6','stripes'],['#e3eef8','dots'],['#f5e1e8','damask'],['#e6f0de','tiles'],['#efe6f8','stripes'],['#f8eed8','bricks'],['#dde8f0','damask']];
+{let hi=0;for(const b of CITY){if(b.k!=='tower')continue;b.hid=hi;b.price=HOUSE_P[hi]||5000000;b.dx=Math.round(b.w*.5);const W=HWALL[hi%HWALL.length];
+ AREAS['home_'+hi]=R_({W:1400,floor:'#a0703f',rooms:[[0,1400,W[0],W[1],'Мій дім №'+(hi+1)]],props:[['door',60],['window',620]],spots:[{x:70,k:'door',to:'street',label:'Вийти на вулицю'},{x:320,k:'decor',label:'Облаштувати дім'}]});
+ AREAS.street.spots.push({x:b.x+b.dx,k:'house',hid:hi,label:''});hi++}}
+AREAS.flat.spots.push({x:420,k:'decor',label:'Облаштувати квартиру'});
+AREAS.street.spots.push({x:7150,k:'snowbuild',label:'Зліпити сніговика'},{x:6960,k:'gift',label:'Подарунок під ялинкою'});
+const FURN=[['catbed','Лежанка',400,100,14],['cbox','Коробка',100,84,56],['plant','Вазон',300],['rug','Килимок',400],['lamp','Торшер',500],['garland','Гірлянда',600,300],['window','Вікно',700],['painting','Картина',800],['table','Стіл',900,150,86],['wallrug','Килим на стіну',1200,300],['chandelier','Люстра',1400],['bookshelf','Книжкова шафа',1500,160],['rocking','Крісло-гойдалка',1600],['tv','Телевізор',1800],['sofa','Диван',2000,260],['redsofa','Бабусин диван',2200,320,55],['bed','Ліжко',2500,260,48],['xmas','Ялинка',2500,120],['cattree','Кігтеточка-будиночок',3000],['aquarium','Акваріум',4000,170,92],['fireplace','Камін',6000,260]];
+function regPlat(A){A.plat=[];for(const p of A.props){const [t,x,w,h]=p;
+ if(['table','ctable','shelf','chair','fridge','stove','bed','bath','sink','counter','display','oven','fridge2','vetbed','desk','seats','popcorn','aquarium','redsofa','piestable','woodpile','armchair','lanterntable','catbed','cbox'].includes(t)&&h)A.plat.push({x,w,h});
+ if(t==='servant'){A.plat.push({x,w,h:80},{x,w,h})}if(t==='oldtv')A.plat.push({x,w:110,h:62});if(t==='tv')A.plat.push({x,w:110,h:62});if(t==='rocking')A.plat.push({x:x-10,w:90,h:46});
+ if(t==='fireplace')A.plat.push({x:x-15,w:(w||260)+30,h:150});if(t==='sofa')A.plat.push({x,w:w||260,h:55});if(t==='shelfi'){A.plat.push({x,w,h:70},{x,w,h})}
+ if(t==='cattree'){A.plat.push({x:x-10,w:70,h:60},{x:x+50,w:70,h:120},{x:x-10,w:70,h:180})}if(t==='bookshelf'){A.plat.push({x,w:w||160,h:80},{x,w:w||160,h:160},{x,w:w||160,h:230})}if(t==='wardrobe')A.plat.push({x,w:w||120,h:200})}}
+function applyDecor(k){const A=AREAS[k];if(!A||!A.props)return;if(!A.baseProps)A.baseProps=A.props.slice();const d=rpS().decor[k]||[];A.props=A.baseProps.concat(d.map(it=>{const f=FURN.find(q=>q[0]===it[0])||[];return[it[0],it[1],f[3],f[4]]}));regPlat(A)}
+/* день, ніч, погода */
+const dayH=()=>(Date.now()/60000)%24;
+const nightK=()=>{const hh=dayH();if(hh>=7&&hh<18)return 0;if(hh>=21||hh<5)return 1;if(hh>=18)return(hh-18)/3;return 1-(hh-5)/2};
+const WX={k:'snow',t:180};const WXN={snow:'Снігопад',blizzard:'Хуртовина',clear:'Ясно'};
+/* квести NPC */
+const NQ=[{id:'murka',g:'Мурка',txt:'Мяу... Я загубила свою рибку! Принесеш мені одну?',need:{item:'fish',n:1},rw:300},
+ {id:'baron',g:'Барон',txt:'У мене сьогодні день народження! Принеси тістечко з кафе чи пекарні?',need:{item:'cakeS',n:1},rw:800},
+ {id:'gran',g:'Бабусин кіт',txt:'Бабуся хоче спекти млинці, а молока немає. Принеси 2 пакети молока з Котомаркету!',need:{item:'milk',n:2},rw:500,bonus:'pie'},
+ {id:'lib',g:'Бібліотекарка',txt:'Хочу гарячого какао, поки читаю. Принесеш із кафе?',need:{item:'cocoa',n:1},rw:400},
+ {id:'ryzh',g:'Рижик',txt:'Я загубив свій м\'ячик у парку біля червоної гірки! Знайдеш його?',need:{flag:1},rw:600},
+ {id:'push',g:'Пушок',txt:'Покажи, як ти вмієш танцювати! Зроби дію «Танцювати» поруч зі мною.',need:{flag:1},rw:300},
+ {id:'mark',g:'Маркіза',txt:'Принеси мені вершки з кафе «Мур-кава», будь ласка!',need:{item:'cream',n:1},rw:500},
+ {id:'sirko',g:'Сірко',txt:'Зліпи сніговика в парку, а потім приходь до мене!',need:{flag:1},rw:400}];
+const qOf=name=>NQ.find(q=>q.g===name);
+const qReady=q=>{const s=rpS();if(q.need.item)return(s.inv[q.need.item]||0)>=q.need.n;return!!s.qf[q.id]};
+ITEMS.kitten={n:'Котеня',p:5000,f:0,m:30,k:'pet',c:'#c9a6ff'};SHOPS.pets.push('kitten');
+const KIT_CI=4;
+/* --- допоміжне малювання --- */
+function drawRP3Street(c,X,gy,gs,t){
+ /* ялинка з подарунками */
+ const tx=X(6960);if(tx>-150&&tx<RW+150){c.fillStyle='#5a3d2b';c.fillRect(tx-8*gs,gy-40*gs,16*gs,40*gs);for(let i=0;i<4;i++){c.fillStyle='#1f6a3a';c.beginPath();c.moveTo(tx-(80-i*16)*gs,gy-(30+i*45)*gs);c.lineTo(tx,gy-(110+i*45)*gs);c.lineTo(tx+(80-i*16)*gs,gy-(30+i*45)*gs);c.fill()}
+  for(let i=0;i<14;i++){c.fillStyle=['#ff3d6e','#ffcf3a','#7fd0ff','#9be7a8'][(i+(t*3|0))%4];c.beginPath();c.arc(tx+Math.sin(i*2.3)*(60-i*3)*gs,gy-(40+i*12)*gs,4*gs,0,7);c.fill()}
+  c.fillStyle='#ffcf3a';c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?7*gs:16*gs;c.lineTo(tx+Math.cos(a)*r,gy-270*gs+Math.sin(a)*r)}c.fill();
+  [['#e53945',-50],['#2f6fe0',30],['#ffcf3a',60]].forEach(([col,dx])=>{c.fillStyle=col;c.fillRect(tx+dx*gs,gy-24*gs,26*gs,24*gs);c.fillStyle='#fff';c.fillRect(tx+dx*gs+11*gs,gy-24*gs,4*gs,24*gs)})}
+ /* сніговики гравця */
+ for(const m of rpS().snowmen){const x=X(m.x);if(x<-60||x>RW+60)continue;drawSnow(c,x,gy,gs*.8,SNT[m.ty]||SNT[0],1,1)}
+ /* м'ячик Рижика */
+ const s=rpS();if(s.q.ryzh==='active'&&!s.qf.ryzh){const bx=X(8650);c.fillStyle='#ff8a2a';c.beginPath();c.arc(bx,gy-8*gs,8*gs,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(bx,gy-8*gs,8*gs,.3,2.5);c.stroke()}}
+function drawWeather(c,gs){const h=rp;if(h.area!=='street')return;const n=WX.k==='clear'?12:WX.k==='blizzard'?70:70;
+ c.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<n;i++){const f=h.flakes[i];if(WX.k==='blizzard'){c.fillRect(f.x*RW,f.y*RH,3,1.5)}else c.fillRect(f.x*RW,f.y*RH,2,2)}
+ if(WX.k==='blizzard'){c.fillStyle='rgba(230,240,255,.22)';c.fillRect(0,0,RW,RH)}}
+function nightOverlay(c,gy){const k=nightK();const h=rp;if(h.area!=='street')return;const day=1-k;if(day>0){c.fillStyle='rgba(150,195,240,'+(day*.55)+')';c.fillRect(0,0,RW,gy*.75)}}
+function drawKit(c,x,y,dir,gs,t,moving){const im=catImgs[KIT_CI];if(!im||!im.naturalWidth)return;const hh=36*gs,w=hh*im.naturalWidth/im.naturalHeight,b=moving?Math.abs(Math.sin(t*16))*3*gs:0;c.fillStyle='rgba(0,0,0,.2)';c.beginPath();c.ellipse(x,y+2,w*.35,3,0,0,7);c.fill();c.save();c.translate(x,y-b);if(dir<0)c.scale(-1,1);c.drawImage(im,-w/2,-hh,w,hh);c.restore()}
+/* --- нові пункти взаємодії --- */
+function rp3Near(h,bd,best){const s=rpS();
+ if(h.area==='street'&&s.q.ryzh==='active'&&!s.qf.ryzh&&Math.abs(h.x-8650)<bd)return{k:'qball',label:'Знайти м\'ячик Рижика'};
+ return best}
+function houseLabel(sp){const b=CITY.find(q=>q.hid===sp.hid),s=rpS();return s.homes[sp.hid]?'Увійти: мій дім №'+(sp.hid+1):'Купити дім №'+(sp.hid+1)+' · '+fmt(b.price)}
+function rp3Ctx(n){const h=rp,s=rpS(),sp=n.sp;
+ if(n.k==='house'){if(s.homes[sp.hid]){goArea('home_'+sp.hid,120);applyDecor('home_'+sp.hid)}else rpPanel('buyhouse',sp.hid);return true}
+ if(n.k==='decor'){rpPanel('decor');return true}
+ if(n.k==='snowbuild'){const ty=SNT.filter(T=>T.r<=2)[Math.random()*SNT.filter(T=>T.r<=2).length|0].i;s.snowmen.push({x:Math.round(h.x+h.dir*70),ty});if(s.snowmen.length>12)s.snowmen.shift();s.mood=Math.min(100,s.mood+5);rpSay('Я зліпив сніговика!');if(s.q.sirko==='active')s.qf.sirko=1;blip(700,.1);save();return true}
+ if(n.k==='gift'){const left=3*3600e3-(Date.now()-(s.giftT||0));if(left>0){rpSay('Наступний подарунок через '+Math.ceil(left/60000)+' хв');return true}s.giftT=Date.now();const r=Math.random();
+  if(r<.4){const v=200+Math.floor(Math.random()*800);S.t+=v;S.total+=v;rpSay('У подарунку '+fmt(v)+' тапів!')}else if(r<.8){const ids=['fish','cocoa','cake','yarn','mouse','cream','tuna'],id=ids[Math.random()*ids.length|0];s.inv[id]=(s.inv[id]||0)+1;rpSay('У подарунку: '+ITEMS[id].n.toLowerCase()+'!')}
+  else{const nw=WITEMS.filter(w=>!(S.wd&&S.wd.own[w.id])&&w.p<10000);if(nw.length){const it=nw[Math.random()*nw.length|0];S.wd=S.wd||{own:{},on:{}};S.wd.own[it.id]=1;rpSay('У подарунку одяг: '+it.n.toLowerCase()+'!')}else{S.t+=1000;rpSay('У подарунку 1000 тапів!')}}
+  meow();save();return true}
+ if(n.k==='qball'){s.qf.ryzh=1;rpSay('Ось він, м\'ячик Рижика! Треба віднести йому.');blip(900);save();return true}
+ if(n.k==='npc'){const q=qOf(n.n.n);if(q&&s.q[q.id]!=='done'){n.n.dir=Math.sign(h.x-n.n.x)||1;rpPanel('quest',q.id);return true}}
+ return false}
+function rp3Panel(k,arg,s){
+ if(k==='buyhouse'){const b=CITY.find(q=>q.hid===arg);$('rpPT').textContent='Дім №'+(arg+1)+' продається';return'<p>Купи цей дім і облаштуй його як хочеш: меблі, декор, ялинка, лежанки. Тут можна жити разом із другом!</p><p class="rpSt">Ціна: <b>'+fmt(b.price)+' тапів</b> · у тебе '+fmt(S.t)+'</p><div class="rpGrid"><button data-rhb="'+arg+'"'+(S.t<b.price?' disabled':'')+'>Купити дім</button></div>'}
+ if(k==='decor'){$('rpPT').textContent='Облаштування · '+fmt(S.t)+' тапів';const ak=rp.area,d=s.decor[ak]||[];
+  let h='<p class="mini">Нову річ поставлю там, де зараз стоїть твій кіт. Відійди, куди треба, і купуй.</p><div class="rpList">'+FURN.map(f=>'<div><b>'+f[1]+'</b><button data-rfb="'+f[0]+'"'+(S.t<f[2]?' disabled':'')+'>'+fmt(f[2])+'</button></div>').join('')+'</div>';
+  if(d.length)h+='<h3 style="margin:14px 0 6px">Уже стоїть</h3><div class="rpList">'+d.map((it,i)=>'<div><b>'+((FURN.find(f=>f[0]===it[0])||[])[1]||it[0])+'</b><button data-rfm="'+i+'">Пересунути сюди</button><button data-rfr="'+i+'">Прибрати</button></div>').join('')+'</div>';return h}
+ if(k==='quest'){const q=NQ.find(x=>x.id===arg),st=s.q[q.id];$('rpPT').textContent=q.g+' просить';let h='<p>«'+q.txt+'»</p><p class="rpSt">Нагорода: <b>'+fmt(q.rw)+' тапів</b>'+(q.bonus?' і '+ITEMS[q.bonus].n.toLowerCase():'')+'</p>';
+  if(!st)h+='<div class="rpGrid"><button data-rqa="'+q.id+'">Добре, зроблю!</button></div>';else h+=qReady(q)?'<div class="rpGrid"><button data-rqd="'+q.id+'">'+(q.need.item?'Віддати':'Готово!')+'</button></div>':'<p class="mini">Завдання ще не виконано.'+(q.need.item?' Потрібно: '+ITEMS[q.need.item].n.toLowerCase()+' ×'+q.need.n+' (у тебе '+(s.inv[q.need.item]||0)+').':'')+'</p>';return h}
+ if(k==='tog'){$('rpPT').textContent='Разом із '+(rp.peer&&rp.peer.n||'другом');const items=Object.keys(ITEMS).filter(id=>s.inv[id]>0&&ITEMS[id].k!=='pet');const wds=WITEMS.filter(w=>S.wd&&S.wd.own[w.id]);
+  return'<div class="rpGrid"><button data-rtg="hug">Обійняти</button><button data-rtg="boop">Потертися носиками</button><button data-rtg="sit">Сісти поруч</button><button data-rtg="tag">Наздоганялки!</button></div><h3 style="margin:14px 0 6px">Подарувати</h3>'+(items.length||wds.length?'<div class="rpList">'+items.map(id=>'<div><b>'+ITEMS[id].n+' ×'+s.inv[id]+'</b><button data-rgi="'+id+'">Подарувати</button></div>').join('')+wds.map(w=>'<div><b>'+w.n+'</b><span>одяг</span><button data-rgw="'+w.id+'">Подарувати</button></div>').join('')+'</div>':'<p class="mini">У сумці порожньо.</p>')}
+ return null}
+function rp3Click(b,s){const P=$('rpPanel'),hide=()=>P.style.display='none';
+ if(b.dataset.rhb!=null){const id=+b.dataset.rhb,bd=CITY.find(q=>q.hid===id);if(S.t<bd.price)return true;S.t-=bd.price;s.homes[id]=1;save();hide();meow();toast('Дім №'+(id+1)+' твій!');goArea('home_'+id,120);applyDecor('home_'+id);rpSay('Мій новий дім! Час облаштуватися.');return true}
+ if(b.dataset.rfb){const f=FURN.find(q=>q[0]===b.dataset.rfb);if(S.t<f[2])return true;S.t-=f[2];const ak=rp.area;s.decor[ak]=s.decor[ak]||[];s.decor[ak].push([f[0],Math.max(20,Math.round(rp.x-(f[3]||100)/2))]);applyDecor(ak);blip(800);save();mpSend({t:'decor',a:ak,d:s.decor[ak]},1);rpPanel('decor');return true}
+ if(b.dataset.rfm!=null){const ak=rp.area,it=s.decor[ak][+b.dataset.rfm],f=FURN.find(q=>q[0]===it[0])||[];it[1]=Math.max(20,Math.round(rp.x-(f[3]||100)/2));applyDecor(ak);save();mpSend({t:'decor',a:ak,d:s.decor[ak]},1);rpPanel('decor');return true}
+ if(b.dataset.rfr!=null){const ak=rp.area,it=s.decor[ak].splice(+b.dataset.rfr,1)[0],f=FURN.find(q=>q[0]===it[0])||[];S.t+=Math.floor((f[2]||0)/2);applyDecor(ak);save();mpSend({t:'decor',a:ak,d:s.decor[ak]},1);toast('Прибрано, повернуто половину ціни');rpPanel('decor');return true}
+ if(b.dataset.rqa){s.q[b.dataset.rqa]='active';save();rpSay('Добре, зроблю!');hide();return true}
+ if(b.dataset.rqd){const q=NQ.find(x=>x.id===b.dataset.rqd);if(!qReady(q))return true;if(q.need.item)s.inv[q.need.item]-=q.need.n;s.q[q.id]='done';S.t+=q.rw;S.total+=q.rw;if(q.bonus)s.inv[q.bonus]=(s.inv[q.bonus]||0)+1;s.mood=Math.min(100,s.mood+15);meow();toast('Завдання виконано! +'+fmt(q.rw)+' тапів');hide();save();return true}
+ if(b.dataset.rtg){const a=b.dataset.rtg;hide();if(a==='hug'){rpAct('purr');rpSay('Обіймашки!')}if(a==='boop'){rpAct('purr');rpSay('Бууп носиком!')}if(a==='sit'&&rp.peer){rp.x=rp.peer.x+(rp.x<rp.peer.x?-40:40);rp.act='sit'}if(a==='tag')rpSay('Наздоганяй мене!');mpSend({t:'tog',a,n:S.name||'Кіт'},1);return true}
+ if(b.dataset.rgi){const id=b.dataset.rgi;if(!(s.inv[id]>0))return true;s.inv[id]--;mpSend({t:'gift',item:id,n:S.name||'Кіт'},1);rpSay('Тримай подарунок: '+ITEMS[id].n.toLowerCase()+'!');save();rpPanel('tog');return true}
+ if(b.dataset.rgw){mpSend({t:'gift',wd:b.dataset.rgw,n:S.name||'Кіт'},1);rpSay('Дарую тобі одяг!');hide();return true}
+ return false}
+function rp3Recv(d){const s=rpS();
+ if(d.t==='tog'&&rp){const T={hug:' обіймає тебе!',boop:' треться з тобою носиками!',sit:' сідає поруч',tag:' каже: наздоганяй!'};toast((d.n||'Друг')+T[d.a]);if(rp.peer)rp.peer.bub={txt:{hug:'Обіймашки!',boop:'Бууп!',sit:'Мрр',tag:'Наздоганяй!'}[d.a],t:3};if(d.a==='hug'||d.a==='boop'){rp.act='purr';rp.actT=2.2}}
+ if(d.t==='gift'){if(d.item&&ITEMS[d.item]){s.inv[d.item]=(s.inv[d.item]||0)+1;toast((d.n||'Друг')+' дарує тобі: '+ITEMS[d.item].n.toLowerCase()+'!')}if(d.wd){const it=WITEMS.find(w=>w.id===d.wd);if(it){S.wd=S.wd||{own:{},on:{}};S.wd.own[it.id]=1;toast((d.n||'Друг')+' дарує тобі одяг: '+it.n.toLowerCase()+'!')}}meow();save()}
+ if(d.t==='decor'&&d.a&&Array.isArray(d.d)){if(!(d.a in AREAS))return;const A=AREAS[d.a];if(!A.baseProps)A.baseProps=A.props.slice();A.props=A.baseProps.concat(d.d.map(it=>{const f=FURN.find(q=>q[0]===it[0])||[];return[it[0],it[1],f[3],f[4]]}));regPlat(A)}}
+/* щоденна нагорода */
+function dailyCheck(){const d=new Date(),key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();S.daily=S.daily||{d:'',n:0};if(S.daily.d===key)return;
+ const y=new Date(d.getTime()-864e5),yk=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();S.daily.n=S.daily.d===yk?(S.daily.n%7)+1:1;S.daily.d=key;const RW_=[200,400,700,1000,1500,2500,5000],v=RW_[S.daily.n-1];S.t+=v;S.total+=v;save();
+ setTimeout(()=>{$('no').style.display='none';ask('Щоденна нагорода! День '+S.daily.n+' з 7: +'+fmt(v)+' тапів. Заходь щодня, і нагорода буде більшою!','Забрати',()=>{});const r=()=>{$('no').style.display=''};$('yes').addEventListener('click',r,{once:true})},900)}
 
 /* --- зв'язок між телефонами --- */
 const mp={on:false,peer:null,stTxt:'не підключено'};
@@ -1362,11 +1464,12 @@ window.mpRecv=o=>{try{
   if(o.s==='disconnected'){mp.on=false;if(rp)rp.peer=null;toast('Друг відключився')}
   if($('rpMpSt'))$('rpMpSt').textContent=mp.stTxt;rpHud();return}
  if(o.ev!=='data'||!rp)return;const d=JSON.parse(o.d),gs=GS();
- if(d.t==='st'){if(!rp.peer)rp.peer={dx:d.x,dy:d.y,bub:null};Object.assign(rp.peer,{a:d.a,x:d.x,y:d.y,d:d.d,act:d.act,c:d.c,w:d.w,hd:d.hd,n:d.n})}
+ if(d.t==='st'){if(!rp.peer)rp.peer={dx:d.x,dy:d.y,bub:null};Object.assign(rp.peer,{a:d.a,x:d.x,y:d.y,d:d.d,act:d.act,c:d.c,w:d.w,hd:d.hd,n:d.n,ty:d.ty,k:d.k})}
  if(d.t==='say'&&rp.peer)rp.peer.bub={txt:String(d.txt).slice(0,80),t:4.5}
  if(d.t==='act'&&d.a==='meow')meow();
  if(d.t==='drop')rp.food.push({id:d.id,item:d.item,area:d.a,x:d.x});
  if(d.t==='food')for(const f of d.list)if(!rp.food.some(q=>q.id===f.id))rp.food.push({id:f.id,item:f.item,area:f.a,x:f.x});
+ rp3Recv(d);
  if(d.t==='eat'){const i=rp.food.findIndex(f=>f.id===d.id);if(i>=0)rp.food.splice(i,1)}
 }catch(e){console.error(e)}};
 
@@ -1575,7 +1678,7 @@ iCat.addEventListener('animationend',e=>{if(e.animationName!=='pop')return;iCat.
  ready.then(()=>{if(!ac)return;const go=()=>{if(ac.state==='running'&&!heard){heard=true;meow();iCat.classList.add('jiggle')}};ac.resume().then(go,()=>{});setTimeout(go,150)})});
 intro.addEventListener('pointerdown',e=>{e.preventDefault();if(intro.classList.contains('out'))return;
  if(!heard){heard=true;meow();iCat.style.animation='';iCat.classList.remove('jiggle');void iCat.offsetWidth;iCat.classList.add('jiggle')}
- intro.classList.add('out');setTimeout(()=>intro.remove(),500)});
+ intro.classList.add('out');setTimeout(()=>intro.remove(),500);setTimeout(dailyCheck,700)});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 showCat();showLoc();render();
 }
