@@ -256,7 +256,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer}
  <canvas id="rpc"></canvas>
  <div id="rpTop"><button id="rpX" aria-label="Вийти">×</button><span class="rpChip" id="rpArea"></span><span class="rpChip">Ситість<i id="rpFullW"><b id="rpFull"></b></i></span><span class="rpChip">Настрій<i id="rpFullW2" class="rpBar"><b id="rpMood"></b></i></span><span class="rpChip" id="rpClock"></span><span class="rpChip" id="rpTaps"></span><button id="rpMus" class="rpChip" aria-label="Музика">♪</button><button id="rpTog" style="display:none">Разом</button><button id="rpMp"></button></div>
  <button id="rpCtx"></button>
- <div id="rpCtl"><div><button id="rpL" aria-label="Ліворуч">◀</button><button id="rpR" aria-label="Праворуч">▶</button></div><div class="sm"><button id="rpBA">Дії</button><button id="rpBS">Сказати</button><button id="rpBF">Сумка</button></div><div><button id="rpJ" aria-label="Стрибок">▲</button></div></div>
+ <div id="rpCtl"><div><button id="rpL" aria-label="Ліворуч">◀</button><button id="rpR" aria-label="Праворуч">▶</button></div><div class="sm"><button id="rpBA">Дії</button><button id="rpBS">Сказати</button><button id="rpBF">Сумка</button><button id="rpBD" style="display:none">Облаштувати</button></div><div><button id="rpJ" aria-label="Стрибок">▲</button></div></div>
  <div id="rpPanel"><div><div id="rpPH"><h3 id="rpPT"></h3><button id="rpPX" aria-label="Закрити">×</button></div><div id="rpPBody"></div></div></div>
 </div>
 <div id="toast"></div>
@@ -1108,8 +1108,9 @@ function rpStep(dt){const h=rp,gs=GS(),A=AREAS[h.area],s=rpS();h.t+=dt;h.fade=Ma
  {const pe=h.peer,tb=$('rpTog'),show=mp.on&&pe;tb.style.display=show?'block':'none'}
  {const hh=dayH(),hm=String(Math.floor(hh)).padStart(2,'0')+':'+String(Math.floor((hh%1)*60)).padStart(2,'0'),ct=hm+(h.area==='street'?' · '+WXN[WX.k]:'');if($('rpClock').textContent!==ct)$('rpClock').textContent=ct}
  const pe=h.peer;if(pe){pe.dx+=(pe.x-pe.dx)*Math.min(1,dt*10);pe.dy+=(pe.y-pe.dy)*Math.min(1,dt*10);if(pe.bub){pe.bub.t-=dt;if(pe.bub.t<=0)pe.bub=null}}
- h.sendT-=dt;if(h.sendT<=0&&mp.on){h.sendT=.07;mpSend({t:'st',a:h.area,x:Math.round(h.x),y:Math.round(h.y),d:h.dir,act:h.act,c:S.cat,w:(S.wd&&S.wd.on)||{},hd:(S.wd&&S.wd.hid)||{},n:S.name||'Кіт',ty:h.toy?h.toy.id:'',k:rpS().kitten?1:0})}
+ h.sendT-=dt;if(h.sendT<=0&&(mp.on||NET.room)){h.sendT=.07;mpSend({t:'st',a:h.area,x:Math.round(h.x),y:Math.round(h.y),d:h.dir,act:h.act,c:S.cat,w:(S.wd&&S.wd.on)||{},hd:(S.wd&&S.wd.hid)||{},n:S.name||'Кіт',ty:h.toy?h.toy.id:'',k:rpS().kitten?1:0})}
  rp4Step(dt);
+ {const a=h.area,own=a==='flat'||(a.startsWith('home_')&&rpS().homes[a.slice(5)])||(a.startsWith('th_')&&rpS().homes[a.slice(3)]),bd=$('rpBD');const v=own?'block':'none';if(bd.style.display!==v)bd.style.display=v}
  updCtx()}
 const npcLine=n=>{if(n.lines)return n.lines[Math.random()*n.lines.length|0];if(n.cash){const a=AREAS[rp.area].spots.find(s=>s.k==='counter');const sh=a&&a.shop;return['Чим можу допомогти?','Заходь до каси, все свіже!','Сьогодні в нас знижки... жартую!','Мяу, вітаю в '+(SHOPN[sh]||'магазині')+'!'][Math.random()*4|0]}return NPCL[Math.random()*NPCL.length|0]};
 function nearSpot(){const h=rp,A=AREAS[h.area];let best=null,bd=70;
@@ -1333,7 +1334,7 @@ function rpPanel(k,arg){const p=$('rpPanel'),b=$('rpPBody'),s=rpS();p.style.disp
  if(k==='bus'){$('rpPT').textContent='Автобус: куди їдемо?';h='<div class="rpGrid">'+BUS.map((q,i)=>'<button data-rbus="'+i+'">'+q.n+'</button>').join('')+'</div>'}
  if(k==='mp'){$('rpPT').textContent='Гра вдвох';const can=!!(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.mp);
   h=can?'<p>Обидва телефони мають бути поруч з увімкненими Wi-Fi і Bluetooth (інтернет не потрібен). Один натискає «Створити кімнату», другий «Приєднатися».</p><p class="rpSt">Стан: <b id="rpMpSt">'+mp.stTxt+'</b></p><div class="rpGrid"><button data-rmp="host">Створити кімнату</button><button data-rmp="join">Приєднатися</button><button data-rmp="leave">Вийти з гри вдвох</button></div><p class="mini">Під час першого запуску iPhone спитає дозвіл на «локальну мережу». Натисни «Дозволити».</p>'
-  :'<p>Гра вдвох працює тільки в застосунку на iPhone, а не тут, у браузері.</p>'}
+  :NET.room?'<p><b>Онлайн-гра через інтернет.</b> Відкрий цю саму гру за посиланням на іншому пристрої (на комп\'ютері або в браузері на телефоні) і увійди в claude.ai. Як тільки ви обоє зайдете в «Котяче життя», то побачите одне одного.</p><p class="rpSt">Стан: <b id="rpMpSt">'+mp.stTxt+'</b></p><p class="mini">Застосунок .ipa на iPhone грає вдвох лише з іншим iPhone поруч. Щоб грати з браузером, відкрий гру на телефоні за посиланням.</p>':'<p>Онлайн-гра зараз недоступна. Відкрий гру за посиланням на claude.ai, увійшовши в акаунт.</p>'}
  b.innerHTML=h;p.dataset.k=k;p.dataset.arg=arg||''}
 $('rpPanel').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const s=rpS(),P=$('rpPanel');const hide=()=>P.style.display='none';if(rp5Click(b,s)||rp4Click(b,s)||rp3Click(b,s))return;
  if(b.id==='rpPX'){hide();return}
@@ -1354,7 +1355,7 @@ const rH=(id,k)=>{const b=$(id);b.onpointerdown=e=>{e.preventDefault();b.setPoin
 rH('rpL','L');rH('rpR','R');
 $('rpJ').onpointerdown=e=>{e.preventDefault();if(rp&&rp.gr){rp.vy=jumpV();if(!['play'].includes(rp.act))rp.act='';blip(500,.05)}};
 $('rpCtx').onclick=()=>doCtx();$('rpBA').onclick=()=>rpPanel('act');$('rpBS').onclick=()=>rpPanel('say');$('rpBF').onclick=()=>rpPanel('bag');$('rpMp').onclick=()=>rpPanel('mp');
-$('rpX').onclick=()=>rpClose();$('rpTog').onclick=()=>rpPanel('tog');const musUpd=()=>{$('rpMus').style.opacity=S.mus===0?.4:1};musUpd();$('rpMus').onclick=()=>{S.mus=S.mus===0?1:0;musUpd();save()};$('rpRotX').onclick=()=>rpClose();
+$('rpX').onclick=()=>rpClose();$('rpTog').onclick=()=>rpPanel('tog');$('rpBD').onclick=()=>rpPanel('decor');const musUpd=()=>{$('rpMus').style.opacity=S.mus===0?.4:1};musUpd();$('rpMus').onclick=()=>{S.mus=S.mus===0?1:0;musUpd();save()};$('rpRotX').onclick=()=>rpClose();
 rpc.addEventListener('pointerdown',e=>{if(!rp)return;const gs=GS(),gy=RH*.74,wx=(e.clientX+rp.cam)/gs;for(const n of rp.npcs)if(n.area===rp.area&&Math.abs(n.x-wx)<40&&e.clientY>gy-n.y*gs-80*gs&&e.clientY<gy-n.y*gs+10){n.dir=Math.sign(rp.x-n.x)||1;n.bub={txt:npcLine(n),t:4};meow();return}});
 addEventListener('keydown',e=>{if(!rp||e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')rp.L=1;if(e.key==='ArrowRight')rp.R=1;if((e.key==='ArrowUp'||e.key===' ')&&rp.gr){rp.vy=jumpV();rp.act=''}if(e.key==='e')doCtx()});
 addEventListener('keyup',e=>{if(!rp)return;if(e.key==='ArrowLeft')rp.L=0;if(e.key==='ArrowRight')rp.R=0});
@@ -1428,8 +1429,8 @@ function rp3Ctx(n){const h=rp,s=rpS(),sp=n.sp;
 function rp3Panel(k,arg,s){
  if(k==='buyhouse'){const b=CITY.find(q=>q.hid===arg);$('rpPT').textContent='Дім №'+(arg+1)+' продається';return'<p>Купи цей дім і облаштуй його як хочеш: меблі, декор, ялинка, лежанки. Тут можна жити разом із другом!</p><p class="rpSt">Ціна: <b>'+fmt(b.price)+' тапів</b> · у тебе '+fmt(S.t)+'</p><div class="rpGrid"><button data-rhb="'+arg+'"'+(S.t<b.price?' disabled':'')+'>Купити дім</button></div>'}
  if(k==='decor'){$('rpPT').textContent='Облаштування · '+fmt(S.t)+' тапів';const ak=rp.area,d=s.decor[ak]||[];
-  let h='<p class="mini">Нову річ поставлю там, де зараз стоїть твій кіт. Відійди, куди треба, і купуй.</p><div class="rpList">'+FURN.map(f=>'<div><b>'+f[1]+'</b><button data-rfb="'+f[0]+'"'+(S.t<f[2]?' disabled':'')+'>'+fmt(f[2])+'</button></div>').join('')+'</div>';
-  if(d.length)h+='<h3 style="margin:14px 0 6px">Уже стоїть</h3><div class="rpList">'+d.map((it,i)=>'<div><b>'+((FURN.find(f=>f[0]===it[0])||[])[1]||it[0])+'</b><button data-rfm="'+i+'">Пересунути сюди</button><button data-rfr="'+i+'">Прибрати</button></div>').join('')+'</div>';return h}
+  let h='<p class="mini">Нова річ стане там, де стоїть твій кіт. Кнопка «Облаштувати» внизу працює в усьому домі: підійди куди треба й відкрий її. Стрілки ← → посувають річ потроху.</p><div class="rpList">'+FURN.map(f=>'<div><b>'+f[1]+'</b><button data-rfb="'+f[0]+'"'+(S.t<f[2]?' disabled':'')+'>'+fmt(f[2])+'</button></div>').join('')+'</div>';
+  if(d.length)h+='<h3 style="margin:14px 0 6px">Уже стоїть</h3><div class="rpList">'+d.map((it,i)=>'<div><b>'+((FURN.find(f=>f[0]===it[0])||[])[1]||it[0])+'</b><button data-rfn="'+i+'" data-dx="-30" aria-label="Ліворуч">←</button><button data-rfn="'+i+'" data-dx="30" aria-label="Праворуч">→</button><button data-rfm="'+i+'">Сюди</button><button data-rfr="'+i+'">Прибрати</button></div>').join('')+'</div>';return h}
  if(k==='quest'){const q=NQ.find(x=>x.id===arg),st=s.q[q.id];$('rpPT').textContent=q.g+' просить';let h='<p>«'+q.txt+'»</p><p class="rpSt">Нагорода: <b>'+fmt(q.rw)+' тапів</b>'+(q.bonus?' і '+ITEMS[q.bonus].n.toLowerCase():'')+'</p>';
   if(!st)h+='<div class="rpGrid"><button data-rqa="'+q.id+'">Добре, зроблю!</button></div>';else h+=qReady(q)?'<div class="rpGrid"><button data-rqd="'+q.id+'">'+(q.need.item?'Віддати':'Готово!')+'</button></div>':'<p class="mini">Завдання ще не виконано.'+(q.need.item?' Потрібно: '+ITEMS[q.need.item].n.toLowerCase()+' ×'+q.need.n+' (у тебе '+(s.inv[q.need.item]||0)+').':'')+'</p>';return h}
  if(k==='tog'){$('rpPT').textContent='Разом із '+(rp.peer&&rp.peer.n||'другом');const items=Object.keys(ITEMS).filter(id=>s.inv[id]>0&&ITEMS[id].k!=='pet');const wds=WITEMS.filter(w=>S.wd&&S.wd.own[w.id]);
@@ -1438,6 +1439,7 @@ function rp3Panel(k,arg,s){
 function rp3Click(b,s){const P=$('rpPanel'),hide=()=>P.style.display='none';
  if(b.dataset.rhb!=null){const id=+b.dataset.rhb,bd=CITY.find(q=>q.hid===id);if(S.t<bd.price)return true;S.t-=bd.price;s.homes[id]=1;save();hide();meow();toast('Дім №'+(id+1)+' твій!');goArea('home_'+id,120);applyDecor('home_'+id);rpSay('Мій новий дім! Час облаштуватися.');return true}
  if(b.dataset.rfb){const f=FURN.find(q=>q[0]===b.dataset.rfb);if(S.t<f[2])return true;S.t-=f[2];const ak=rp.area;s.decor[ak]=s.decor[ak]||[];s.decor[ak].push([f[0],Math.max(20,Math.round(rp.x-(f[3]||100)/2))]);applyDecor(ak);blip(800);save();mpSend({t:'decor',a:ak,d:s.decor[ak]},1);rpPanel('decor');return true}
+ if(b.dataset.rfn!=null){const ak=rp.area,it=s.decor[ak][+b.dataset.rfn];it[1]=Math.max(20,Math.min(AREAS[ak].W-60,it[1]+(+b.dataset.dx)));applyDecor(ak);save();mpSend({t:'decor',a:ak,d:s.decor[ak]},1);rpPanel('decor');return true}
  if(b.dataset.rfm!=null){const ak=rp.area,it=s.decor[ak][+b.dataset.rfm],f=FURN.find(q=>q[0]===it[0])||[];it[1]=Math.max(20,Math.round(rp.x-(f[3]||100)/2));applyDecor(ak);save();mpSend({t:'decor',a:ak,d:s.decor[ak]},1);rpPanel('decor');return true}
  if(b.dataset.rfr!=null){const ak=rp.area,it=s.decor[ak].splice(+b.dataset.rfr,1)[0],f=FURN.find(q=>q[0]===it[0])||[];S.t+=Math.floor((f[2]||0)/2);applyDecor(ak);save();mpSend({t:'decor',a:ak,d:s.decor[ak]},1);toast('Прибрано, повернуто половину ціни');rpPanel('decor');return true}
  if(b.dataset.rqa){s.q[b.dataset.rqa]='active';save();rpSay('Добре, зроблю!');hide();return true}
@@ -1695,10 +1697,20 @@ function rp5Click(b,s){const P=$('rpPanel');
  if(b.dataset.rtb){const t=TH.find(q=>q.id===b.dataset.rtb);if(S.t<t.price)return true;S.t-=t.price;s.homes[t.id]=1;save();P.style.display='none';meow();toast('Новий дім у місті '+TOWNS[t.town].n+'!');goArea('th_'+t.id,120);applyDecor('th_'+t.id);rpSay('Мій дім у місті '+TOWNS[t.town].n+'!');return true}
  return false}
 
+/* --- онлайн через claude.ai (браузер + телефон) --- */
+const NET={room:null,seq:0,evq:[],seen:{},known:{},st:null,peer:null};
+function netSend(o){try{if(o.t==='st'){NET.st=o;NET.room.presence({st:o}).catch(()=>{});return}NET.evq.push({s:++NET.seq,d:o});if(NET.evq.length>8)NET.evq.shift();NET.room.presence({ev:NET.evq.slice()}).catch(()=>{})}catch(e){}}
+function netPeers(peers){const others=peers.filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence&&p.presence.st).sort((a,b)=>b.updatedAt-a.updatedAt);const p=others[0];
+ if(!p){if(NET.peer){NET.peer=null;window.mpRecv({ev:'status',s:'disconnected',name:''})}return}
+ if(NET.peer!==p.peer){NET.peer=p.peer;if(!NET.known[p.peer]){NET.known[p.peer]=1;for(const e of (p.presence.ev||[]))NET.seen[p.peer+':'+e.s]=1}window.mpRecv({ev:'status',s:'connected',name:String(p.presence.st.n||'Друг').slice(0,24)})}
+ window.mpRecv({ev:'data',d:JSON.stringify(p.presence.st)});
+ for(const e of (p.presence.ev||[])){const k=p.peer+':'+e.s;if(NET.seen[k])continue;NET.seen[k]=1;try{window.mpRecv({ev:'data',d:JSON.stringify(e.d)})}catch(er){}}}
+(async()=>{try{if(window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.mp)return;if(!(window.claude&&claude.use))return;const r=await claude.use('room');if(!r)return;NET.room=r;mp.stTxt='онлайн: чекаю на друга...';r.onPeers(ch=>{try{netPeers(ch.peers)}catch(e){}},()=>{NET.room=null});
+ setInterval(()=>{if(NET.room&&rp&&NET.st)NET.room.presence({st:Object.assign({},NET.st)}).catch(()=>{})},4000)}catch(e){}})();
 /* --- зв'язок між телефонами --- */
 const mp={on:false,peer:null,stTxt:'не підключено'};
 const mpPost=o=>{try{webkit.messageHandlers.mp.postMessage(o)}catch(e){}};
-function mpSend(o,rel){if(mp.on)mpPost({cmd:'send',data:JSON.stringify(o),rel:!!rel})}
+function mpSend(o,rel){if(NET.room){netSend(o);return}if(mp.on)mpPost({cmd:'send',data:JSON.stringify(o),rel:!!rel})}
 function mpCmd(c){mpPost({cmd:c});if(c==='leave'){mp.on=false;mp.peer=null;if(rp)rp.peer=null;mp.stTxt='не підключено';rpHud();if($('rpMpSt'))$('rpMpSt').textContent=mp.stTxt}}
 window.mpRecv=o=>{try{
  if(o.ev==='status'){const T={hosting:'кімнату створено, чекаю на друга...',searching:'шукаю кімнату поруч...',found:'знайшов: '+(o.name||''),connecting:'підключаюсь...',connected:'на зв\'язку з '+(o.name||'другом')+'!',disconnected:'зв\'язок втрачено',idle:'не підключено',error:'помилка: '+(o.m||'')};mp.stTxt=T[o.s]||o.s;
