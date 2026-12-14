@@ -1336,6 +1336,174 @@ window.mpRecv=o=>{try{
  if(d.t==='eat'){const i=rp.food.findIndex(f=>f.id===d.id);if(i>=0)rp.food.splice(i,1)}
 }catch(e){console.error(e)}};
 
+
+/* ===== пачка міні-ігор №2 ===== */
+const drawCatImg=(x,y,h,flip)=>{const im=catImgs[S.cat];if(!im.complete||!im.naturalWidth)return;const w=h*im.naturalWidth/im.naturalHeight;g.save();g.translate(x,y);if(flip)g.scale(-1,1);g.drawImage(im,-w/2,-h,w,h);g.restore()};
+const bgDim=a=>{g.clearRect(0,0,W2,H2);g.fillStyle='rgba(8,12,28,'+a+')';g.fillRect(0,0,W2,H2)};
+const txt=(t,x,y,sz,c,al)=>{g.font='900 '+sz+'px Rubik,sans-serif';g.textAlign=al||'center';g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.55)';g.strokeText(t,x,y);g.fillStyle=c||'#fff';g.fillText(t,x,y)};
+const rr=(x,y,w,h,r)=>{g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h)};
+const noMove=()=>{cv2.onpointermove=null;cv2.onpointerup=null};
+const MB=()=>CATS[S.cat].b;
+
+/* 1. Сніговик-вискочка */
+function Whack(){const G={id:'whack',title:'Сніговик-вискочка',rules:'Сніговики вискакують із кучугур, тож тапай по них!\nЗолотий дає +3.\nКота не чіпай, бо це −3.\nУ тебе 30 секунд.',
+ init(){Object.assign(G,{sc:0,t:0,time:30,holes:Array.from({length:9},()=>({k:null,up:0,life:0})),next:.5,fx:[]})},
+ start(){G.init();G.on=true},
+ lay(){const cs=Math.min(W2*.95,H2*.66)/3;return{cs,x0:(W2-cs*3)/2,y0:H2*.25}},
+ step(dt){G.t+=dt;G.time-=dt;G.next-=dt;
+  if(G.next<=0){G.next=Math.max(.3,.8-G.t*.012);const fr=G.holes.filter(h=>!h.k);if(fr.length){const h=fr[Math.random()*fr.length|0],r=Math.random();h.k=r<.12?'gold':r<.27?'cat':'sn';h.life=Math.max(.6,1.2-G.t*.015);h.up=0;h.T=SNT[Math.random()*14|0]}}
+  for(const h of G.holes)if(h.k){h.life-=dt;h.up=Math.min(1,h.up+dt*6);if(h.life<=0)h.k=null}
+  G.fx=G.fx.filter(f=>(f.t+=dt)<.8);
+  $('mgScore').textContent='Очки: '+G.sc+' · '+Math.ceil(G.time)+' с';
+  if(G.time<=0)end(Math.max(0,G.sc)*20*MB(),'Набрано очок: '+G.sc,'whack',G.sc)},
+ draw(){bgDim(.35);const L=G.lay();G.holes.forEach((h,i)=>{const cx=L.x0+(i%3+.5)*L.cs,cy=L.y0+(Math.floor(i/3)+.8)*L.cs;
+  g.save();g.beginPath();g.rect(cx-L.cs/2,cy-L.cs,L.cs,L.cs);g.clip();
+  if(h.k){const yy=cy+(1-h.up)*L.cs*.8;if(h.k==='cat')drawCatImg(cx,yy+4,L.cs*.7);else{const T=h.k==='gold'?SNT[28]:h.T;drawSnow(g,cx,yy+L.cs*.05,L.cs/130,T,G.t,1)}}
+  g.restore();g.fillStyle='#eef4ff';g.beginPath();g.ellipse(cx,cy,L.cs*.42,L.cs*.12,0,0,7);g.fill();g.fillStyle='#c8d6ee';g.beginPath();g.ellipse(cx,cy+2,L.cs*.42,L.cs*.07,0,0,Math.PI);g.fill()});
+  G.fx.forEach(f=>{g.globalAlpha=1-f.t/.8;txt(f.s,f.x,f.y-f.t*50,26,f.c);g.globalAlpha=1})}};
+ G.init();noMove();
+ cv2.onpointerdown=e=>{if(!G.on)return;const L=G.lay(),i=Math.floor((e.clientX-L.x0)/L.cs),j=Math.floor((e.clientY-L.y0)/L.cs);if(i<0||i>2||j<0||j>2)return;const h=G.holes[j*3+i];if(!h.k||h.up<.4)return;
+  const d=h.k==='gold'?3:h.k==='cat'?-3:1;G.sc+=d;G.fx.push({x:e.clientX,y:e.clientY,t:0,s:(d>0?'+':'')+d,c:d>0?'#ffcf3a':'#ff6b6b'});if(h.k==='cat')meow();else blip(d>1?1100:700);h.k=null};
+ return G}
+
+/* 2. Котяча реакція */
+function React(){const G={id:'react',title:'Котяча реакція',rules:'Коли екран стане зеленим і кіт скаже «ТАП!», тапай якнайшвидше!\nРаундів 5. Не поспішай, бо за фальстарт штраф.',
+ init(){Object.assign(G,{round:0,st:'wait',wt:rnd(1.2,3.5),times:[],t0:0,msg:'',ms:0})},
+ start(){G.init();G.on=true},
+ step(dt){if(G.st==='wait'){G.wt-=dt;if(G.wt<=0){G.st='go';G.t0=performance.now()}}else if(G.st==='show'){G.wt-=dt;if(G.wt<=0){if(G.round>=5){const avg=Math.round(G.times.reduce((a,b)=>a+b,0)/G.times.length);end(Math.max(40,800-avg)*2*MB(),'Середня реакція: '+avg+' мс','react',avg,'Готово!');return}G.st='wait';G.wt=rnd(1.2,3.5)}}
+  $('mgScore').textContent='Раунд '+Math.min(5,G.round+1)+'/5'},
+ draw(){g.clearRect(0,0,W2,H2);g.fillStyle=G.st==='go'?'rgba(47,174,97,.9)':G.st==='show'?'rgba(47,111,224,.75)':'rgba(140,30,40,.75)';g.fillRect(0,0,W2,H2);
+  if(G.st==='go'){drawCatImg(W2/2,H2*.75,H2*.35);txt('ТАП!',W2/2,H2*.3,64)}else if(G.st==='wait')txt('Чекай...',W2/2,H2*.45,44);else{txt(G.msg,W2/2,H2*.42,40);txt(G.ms?G.ms+' мс':'',W2/2,H2*.52,30,'#ffcf3a')}}};
+ G.init();noMove();
+ cv2.onpointerdown=()=>{if(!G.on)return;if(G.st==='wait'){G.st='show';G.wt=1.2;G.msg='Зарано!';G.ms=0;G.times.push(1000);G.round++;blip(150,.2)}else if(G.st==='go'){const ms=Math.round(performance.now()-G.t0);G.times.push(ms);G.round++;G.st='show';G.wt=1;G.ms=ms;G.msg=ms<250?'Блискавка!':ms<350?'Швидко!':'Норм';blip(900)}};
+ return G}
+
+/* 3. Котострибун */
+function Jumper(){const G={id:'jump',title:'Котострибун',rules:'Кіт сам підстрибує на снігових пластинах.\nТримай палець ліворуч або праворуч, щоб рухатися.\nПружинки підкидають високо. Не падай!',
+ init(){G.x=W2/2;G.y=H2-120;G.vy=0;G.cam=0;G.max=0;G.dir=0;G.pl=[{x:W2/2,y:H2-60,w:90,k:0}];let y=H2-60;while(y>-H2*2){y-=rnd(55,95);G.pl.push(G.mk(y))}},
+ mk(y){const h=-y/10;return{x:rnd(50,W2-50),y,w:Math.max(55,90-h*.03),k:Math.random()<.08?'spring':Math.random()<Math.min(.3,h*.0005)?'move':0,v:rnd(40,90)*(Math.random()<.5?-1:1)}},
+ start(){G.init();G.on=true},
+ step(dt){const gv=H2*2.2;G.vy+=gv*dt;G.x+=G.dir*W2*.9*dt;if(G.x<0)G.x=W2;if(G.x>W2)G.x=0;const py=G.y;G.y+=G.vy*dt;
+  for(const p of G.pl){if(p.k==='move'){p.x+=p.v*dt;if(p.x<40||p.x>W2-40)p.v*=-1}if(G.vy>0&&py<=p.y&&G.y>=p.y&&Math.abs(G.x-p.x)<p.w/2+12){G.y=p.y;G.vy=-(p.k==='spring'?H2*1.75:H2*1.15);blip(p.k==='spring'?1000:600,.06)}}
+  if(G.y-G.cam<H2*.4)G.cam=G.y-H2*.4;G.max=Math.max(G.max,Math.floor((H2-60-G.y)/10));
+  let top=Math.min(...G.pl.map(p=>p.y));while(top>G.cam-100){top-=rnd(55,95+Math.min(40,G.max*.02));G.pl.push(G.mk(top))}
+  G.pl=G.pl.filter(p=>p.y<G.cam+H2+50);
+  $('mgScore').textContent='Висота: '+G.max;
+  if(G.y>G.cam+H2+60)end(G.max*3*MB(),'Ти підстрибнув на '+G.max+' м','jump',G.max)},
+ draw(){bgDim(.4);for(const p of G.pl){const y=p.y-G.cam;g.fillStyle=p.k==='move'?'#9fd3f5':'#f4f8ff';rr(p.x-p.w/2,y,p.w,12,6);g.fill();if(p.k==='spring'){g.strokeStyle='#ffcf3a';g.lineWidth=3;g.beginPath();for(let i=0;i<4;i++){g.moveTo(p.x-8,y-3-i*4);g.lineTo(p.x+8,y-5-i*4)}g.stroke()}}
+  drawCatImg(G.x,G.y-G.cam+2,58,G.dir<0)}};
+ G.init();
+ cv2.onpointerdown=e=>{G.dir=e.clientX<W2/2?-1:1};cv2.onpointerup=()=>G.dir=0;cv2.onpointermove=e=>{if(e.buttons||e.pointerType==='touch')G.dir=e.clientX<W2/2?-1:1};
+ G.key=(k,d)=>{if(k==='ArrowLeft')G.dir=d?-1:0;if(k==='ArrowRight')G.dir=d?1:0};
+ return G}
+
+/* 4. Санчата */
+function Sled(){const G={id:'sled',title:'Санчата',rules:'Кіт мчить на санчатах із гори!\nВоди пальцем ліворуч і праворуч, оминай ялинки й каміння, збирай рибу.',
+ init(){Object.assign(G,{x:W2/2,tx:W2/2,ob:[],t:0,d:0,fish:0,next:.3,sp:H2*.45})},
+ start(){G.init();G.on=true},
+ step(dt){G.t+=dt;G.sp=H2*(.45+Math.min(.9,G.t*.02));G.d+=G.sp*dt/40;G.x+=(G.tx-G.x)*Math.min(1,dt*10);G.next-=dt;
+  if(G.next<=0){G.next=Math.max(.22,.6-G.t*.006);const r=Math.random();G.ob.push({x:rnd(25,W2-25),y:-40,k:r<.3?'fish':r<.8?'tree':'rock'})}
+  const cy=H2*.78;for(const o of G.ob){o.y+=G.sp*dt;if(!o.done&&Math.abs(o.y-cy)<28&&Math.abs(o.x-G.x)<(o.k==='fish'?30:o.k==='tree'?24:22)){o.done=1;if(o.k==='fish'){G.fish++;blip(900)}else{end((Math.floor(G.d)+G.fish*10)*MB(),'Бум! Санчата перекинулись.\nПроїхав: '+Math.floor(G.d)+' м · риба: '+G.fish,'sled',Math.floor(G.d));return}}}
+  G.ob=G.ob.filter(o=>o.y<H2+50&&!(o.done&&o.k==='fish'));$('mgScore').textContent=Math.floor(G.d)+' м · риба: '+G.fish},
+ draw(){g.clearRect(0,0,W2,H2);g.fillStyle='#eef4ff';g.fillRect(0,0,W2,H2);g.strokeStyle='#d5e0f2';g.lineWidth=2;for(let i=0;i<12;i++){const y=((i*80+G.d*40)%(H2+80))-40;g.beginPath();g.moveTo(i*37%W2,y);g.lineTo(i*37%W2+20,y+30);g.stroke()}
+  for(const o of G.ob){if(o.k==='fish')drawFish(o.x,o.y,14,Math.PI/2);else if(o.k==='tree'){g.fillStyle='#1f5a3a';g.beginPath();g.moveTo(o.x,o.y-34);g.lineTo(o.x-22,o.y+12);g.lineTo(o.x+22,o.y+12);g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(o.x,o.y-34);g.lineTo(o.x-8,o.y-18);g.lineTo(o.x+8,o.y-18);g.fill();g.fillStyle='#6b4a2b';g.fillRect(o.x-4,o.y+12,8,10)}else{g.fillStyle='#8a929c';g.beginPath();g.ellipse(o.x,o.y,22,15,0,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.ellipse(o.x-4,o.y-9,14,6,0,0,7);g.fill()}}
+  const cy=H2*.78;g.fillStyle='#c8323d';rr(G.x-26,cy+4,52,12,6);g.fill();g.strokeStyle='#7a5233';g.lineWidth=3;g.beginPath();g.moveTo(G.x-30,cy+22);g.lineTo(G.x+30,cy+22);g.quadraticCurveTo(G.x+40,cy+22,G.x+36,cy+12);g.stroke();drawCatImg(G.x,cy+8,62)}};
+ G.init();const mv=e=>{if(G.on)G.tx=Math.max(25,Math.min(W2-25,e.clientX))};cv2.onpointerdown=mv;cv2.onpointermove=mv;cv2.onpointerup=null;
+ G.key=(k,d)=>{if(d&&k==='ArrowLeft')G.tx=Math.max(25,G.tx-60);if(d&&k==='ArrowRight')G.tx=Math.min(W2-25,G.tx+60)};
+ return G}
+
+/* 5. Вежа з подарунків */
+function Stack(){const COLS=['#e53945','#2fae61','#2f6fe0','#ffcf3a','#ff79b0','#8e5bd8','#ff8a2a'];
+ const G={id:'stack',title:'Вежа з подарунків',rules:'Подарунок їздить туди-сюди. Тапни, щоб скинути його на вежу.\nВсе, що звисає, відпадає. Збудуй найвищу вежу, щоб кіт сів на верхівку!',
+ init(){const w=W2*.55;Object.assign(G,{bl:[{x:(W2-w)/2,w}],cur:{x:0,w,dir:1},fall:[],cam:0,t:0,bh:Math.min(36,H2*.05)})},
+ start(){G.init();G.on=true},
+ step(dt){G.t+=dt;const c=G.cur,sp=W2*(.55+G.bl.length*.03);c.x+=c.dir*sp*dt;if(c.x<-c.w*.3){c.x=-c.w*.3;c.dir=1}if(c.x+c.w>W2+c.w*.3){c.x=W2+c.w*.3-c.w;c.dir=-1}
+  const target=Math.max(0,(G.bl.length-8)*G.bh);G.cam+=(target-G.cam)*Math.min(1,dt*5);for(const f of G.fall){f.vy+=900*dt;f.y+=f.vy*dt}G.fall=G.fall.filter(f=>f.y<H2+100);
+  $('mgScore').textContent='Поверхів: '+(G.bl.length-1)},
+ drop(){const c=G.cur,top=G.bl[G.bl.length-1],l=Math.max(c.x,top.x),r=Math.min(c.x+c.w,top.x+top.w),ov=r-l,lvl=G.bl.length,y=H2*.85-lvl*G.bh+G.cam;
+  if(ov<=0){G.fall.push({x:c.x,w:c.w,y,vy:0,c:COLS[lvl%7]});const n=G.bl.length-1;end(n*30*MB(),'Подарунок упав!\nПоверхів у вежі: '+n,'stack',n);return}
+  if(c.x<l)G.fall.push({x:c.x,w:l-c.x,y,vy:0,c:COLS[lvl%7]});if(c.x+c.w>r)G.fall.push({x:r,w:c.x+c.w-r,y,vy:0,c:COLS[lvl%7]});
+  const perfect=Math.abs(ov-c.w)<4;G.bl.push({x:perfect?top.x:l,w:perfect?top.w:ov});blip(perfect?1200:500+lvl*20,.08);G.cur={x:Math.random()<.5?-ov*.3:W2-ov*.7,w:perfect?top.w:ov,dir:Math.random()<.5?1:-1}},
+ draw(){bgDim(.35);const bh=G.bh,base=H2*.85+G.cam;g.fillStyle='#eef4ff';g.fillRect(0,base,W2,H2);
+  G.bl.forEach((b,i)=>{if(!i)return;const y=base-i*bh;g.fillStyle=COLS[i%7];g.fillRect(b.x,y,b.w,bh-2);g.fillStyle='rgba(255,255,255,.85)';g.fillRect(b.x+b.w/2-4,y,8,bh-2)});
+  const t=G.bl[G.bl.length-1];drawCatImg(t.x+t.w/2,base-(G.bl.length-1)*bh,Math.min(70,bh*2));
+  if(G.on){const c=G.cur,y=base-G.bl.length*bh-bh*1.6;g.fillStyle=COLS[G.bl.length%7];g.fillRect(c.x,y,c.w,bh-2);g.fillStyle='rgba(255,255,255,.85)';g.fillRect(c.x+c.w/2-4,y,8,bh-2)}
+  for(const f of G.fall){g.fillStyle=f.c;g.fillRect(f.x,f.y,f.w,bh-2)}}};
+ G.init();noMove();cv2.onpointerdown=()=>{if(G.on)G.drop()};G.key=(k,d)=>{if(d&&k===' ')G.drop()};
+ return G}
+
+/* 6. Тапотон */
+function Frenzy(){const G={id:'frenzy',title:'Тапотон',rules:'У тебе 10 секунд.\nТапай по котові якомога більше разів!',
+ init(){Object.assign(G,{n:0,time:10,sq:0,fx:[]})},start(){G.init();G.on=true},
+ step(dt){G.time-=dt;G.sq=Math.max(0,G.sq-dt*6);G.fx=G.fx.filter(f=>(f.t+=dt)<.6);$('mgScore').textContent='Тапів: '+G.n+' · '+Math.max(0,G.time).toFixed(1)+' с';if(G.time<=0)end(G.n*5*MB(),'Ти натапав '+G.n+' разів за 10 секунд!','frenzy',G.n)},
+ draw(){bgDim(.3);const s=1-G.sq*.12;g.save();g.translate(W2/2,H2*.72);g.scale(1+G.sq*.05,s);drawCatImg(0,0,H2*.4);g.restore();txt(String(G.n),W2/2,H2*.22,72,'#ffcf3a');G.fx.forEach(f=>{g.globalAlpha=1-f.t/.6;txt('+1',f.x,f.y-f.t*80,26);g.globalAlpha=1})}};
+ G.init();noMove();cv2.onpointerdown=e=>{if(!G.on)return;G.n++;G.sq=1;G.fx.push({x:e.clientX,y:e.clientY,t:0});if(G.n%5===0)meow();else blip(500+(G.n%10)*40,.04)};
+ return G}
+
+/* 7. Сніжинки */
+function Flakes(){const G={id:'flakes',title:'Сніжинки',rules:'Тапай по сніжинках, поки вони падають!\nБлакитні дають +1, золоті +5.\nВуглинки не чіпай, бо мінус життя. Життів 3.',
+ init(){Object.assign(G,{sc:0,lives:3,it:[],t:0,next:.3,fx:[]})},start(){G.init();G.on=true},
+ step(dt){G.t+=dt;G.next-=dt;if(G.next<=0){G.next=Math.max(.2,.6-G.t*.006);const r=Math.random();G.it.push({x:rnd(30,W2-30),y:-30,v:rnd(90,150)+G.t*3,k:r<.2?'coal':r<.28?'gold':'flake',a:rnd(0,6),r:rnd(22,30)})}
+  for(const o of G.it){o.y+=o.v*dt;o.a+=dt;o.x+=Math.sin(o.a*2)*20*dt}G.it=G.it.filter(o=>o.y<H2+40);G.fx=G.fx.filter(f=>(f.t+=dt)<.7);
+  $('mgScore').textContent='Очки: '+G.sc+' · '+'♥'.repeat(G.lives)},
+ draw(){bgDim(.35);for(const o of G.it){if(o.k==='coal'){g.fillStyle='#222';g.beginPath();g.arc(o.x,o.y,o.r*.8,0,7);g.fill();g.fillStyle='#ff5a2a';g.beginPath();g.arc(o.x-4,o.y-4,3,0,7);g.fill()}else{g.save();g.translate(o.x,o.y);g.rotate(o.a);g.strokeStyle=o.k==='gold'?'#ffcf3a':'#bfe6ff';g.lineWidth=3;g.lineCap='round';for(let i=0;i<6;i++){g.rotate(Math.PI/3);g.beginPath();g.moveTo(0,0);g.lineTo(0,o.r);g.moveTo(0,o.r*.55);g.lineTo(o.r*.25,o.r*.75);g.moveTo(0,o.r*.55);g.lineTo(-o.r*.25,o.r*.75);g.stroke()}g.restore()}}
+  G.fx.forEach(f=>{g.globalAlpha=1-f.t/.7;txt(f.s,f.x,f.y-f.t*50,24,f.c);g.globalAlpha=1})}};
+ G.init();noMove();cv2.onpointerdown=e=>{if(!G.on)return;let best=null,bd=1e9;for(const o of G.it){const d=Math.hypot(o.x-e.clientX,o.y-e.clientY);if(d<o.r+18&&d<bd){bd=d;best=o}}if(!best)return;G.it.splice(G.it.indexOf(best),1);
+  if(best.k==='coal'){G.lives--;blip(150,.2);G.fx.push({x:best.x,y:best.y,t:0,s:'−♥',c:'#ff6b6b'});if(G.lives<=0)end(G.sc*8*MB(),'Вуглинки перемогли.\nОчки: '+G.sc,'flakes',G.sc)}else{const d=best.k==='gold'?5:1;G.sc+=d;blip(d>1?1200:800,.05);G.fx.push({x:best.x,y:best.y,t:0,s:'+'+d,c:d>1?'#ffcf3a':'#fff'})}};
+ return G}
+
+/* 8. Котяча змійка */
+function Snake(){const G={id:'snake',title:'Котяча змійка',rules:'Свайпай або тисни стрілки, щоб керувати котом.\nЇж рибку, і хвіст ростиме. Не врізайся у стіни й у свій хвіст!',
+ init(){const n=14;Object.assign(G,{n,body:[{x:7,y:7},{x:6,y:7},{x:5,y:7}],dir:{x:1,y:0},nd:{x:1,y:0},acc:0,food:null,sc:0});G.food=G.place()},
+ place(){let p;do{p={x:Math.random()*G.n|0,y:Math.random()*G.n|0}}while(G.body.some(b=>b.x===p.x&&b.y===p.y));return p},
+ start(){G.init();G.on=true},
+ turn(x,y){if(x===-G.dir.x&&y===-G.dir.y)return;G.nd={x,y}},
+ step(dt){G.acc+=dt;const sp=Math.max(.08,.18-G.sc*.004);if(G.acc<sp)return;G.acc=0;G.dir=G.nd;const h=G.body[0],nh={x:h.x+G.dir.x,y:h.y+G.dir.y};
+  if(nh.x<0||nh.y<0||nh.x>=G.n||nh.y>=G.n||G.body.some(b=>b.x===nh.x&&b.y===nh.y)){end(G.sc*20*MB(),'Бум! Змійка врізалася.\nЗ\'їдено риби: '+G.sc,'snake',G.sc);return}
+  G.body.unshift(nh);if(nh.x===G.food.x&&nh.y===G.food.y){G.sc++;blip(900);G.food=G.place()}else G.body.pop();$('mgScore').textContent='Риба: '+G.sc},
+ draw(){bgDim(.45);const cs=Math.floor(Math.min(W2*.94,H2*.7)/G.n),x0=(W2-cs*G.n)/2,y0=(H2-cs*G.n)/2;g.fillStyle='rgba(238,244,255,.12)';g.fillRect(x0,y0,cs*G.n,cs*G.n);
+  drawFish(x0+(G.food.x+.5)*cs,y0+(G.food.y+.5)*cs,cs*.38,0);
+  G.body.forEach((b,i)=>{const x=x0+b.x*cs,y=y0+b.y*cs;if(i){g.fillStyle=i%2?'#bfe6ff':'#eef4ff';rr(x+2,y+2,cs-4,cs-4,cs*.3);g.fill()}else{const im=catImgs[S.cat];g.save();g.beginPath();g.arc(x+cs/2,y+cs/2,cs*.62,0,7);g.fillStyle='#fff';g.fill();g.clip();if(im.complete&&im.naturalWidth){const k=cs*1.5/Math.min(im.naturalWidth,im.naturalHeight);g.drawImage(im,x+cs/2-im.naturalWidth*k/2,y+cs/2-im.naturalHeight*k*.4,im.naturalWidth*k,im.naturalHeight*k)}g.restore()}})}};
+ G.init();const sw={};cv2.onpointerdown=e=>{sw.x=e.clientX;sw.y=e.clientY};cv2.onpointermove=null;
+ cv2.onpointerup=e=>{if(!G.on||sw.x==null)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;sw.x=null;if(Math.max(Math.abs(dx),Math.abs(dy))<20)return;if(Math.abs(dx)>Math.abs(dy))G.turn(Math.sign(dx),0);else G.turn(0,Math.sign(dy))};
+ G.key=(k,d)=>{if(!d)return;if(k==='ArrowLeft')G.turn(-1,0);if(k==='ArrowRight')G.turn(1,0);if(k==='ArrowUp')G.turn(0,-1);if(k==='ArrowDown')G.turn(0,1)};
+ return G}
+
+/* 9. Повтори мяу */
+function Simon(){const PC=['#e53945','#2fae61','#2f6fe0','#ffcf3a'],TONE=[330,440,550,660];
+ const G={id:'simon',title:'Повтори мяу',rules:'Котики по черзі світяться й мяукають.\nЗапам\'ятай порядок і повтори його.\nЩоразу послідовність довшає!',
+ init(){Object.assign(G,{seq:[],i:0,mode:'show',t:0,lit:-1,lv:0,wait:.8})},start(){G.init();G.on=true;G.add()},
+ add(){G.seq.push(Math.random()*4|0);G.mode='show';G.i=0;G.wait=.8;G.lv=G.seq.length-1},
+ lay(){const s=Math.min(W2*.45,H2*.3);return{s,x0:W2/2-s-6,y0:H2*.52-s-6}},
+ step(dt){G.t+=dt;if(G.mode==='show'){G.wait-=dt;if(G.wait<=0){if(G.lit>=0){G.lit=-1;G.wait=.18;G.i++;if(G.i>=G.seq.length){G.mode='input';G.i=0}}else{G.lit=G.seq[G.i];blip(TONE[G.lit],.3);G.wait=.45}}}
+  else if(G.flash>0){G.flash-=dt;if(G.flash<=0)G.lit=-1}
+  $('mgScore').textContent='Рівень: '+G.lv+(G.mode==='show'?' · дивись':' · повторюй')},
+ draw(){bgDim(.45);const L=G.lay();for(let k=0;k<4;k++){const x=L.x0+(k%2)*(L.s+12),y=L.y0+Math.floor(k/2)*(L.s+12);g.globalAlpha=G.lit===k?1:.45;g.fillStyle=PC[k];rr(x,y,L.s,L.s,22);g.fill();g.globalAlpha=1;const im=catImgs[k%catImgs.length];if(im.complete&&im.naturalWidth){const kk=L.s*.7/Math.max(im.naturalWidth,im.naturalHeight);g.globalAlpha=G.lit===k?1:.7;g.drawImage(im,x+L.s/2-im.naturalWidth*kk/2,y+L.s/2-im.naturalHeight*kk/2,im.naturalWidth*kk,im.naturalHeight*kk);g.globalAlpha=1}}}};
+ G.init();noMove();cv2.onpointerdown=e=>{if(!G.on||G.mode!=='input')return;const L=G.lay(),i=Math.floor((e.clientX-L.x0)/(L.s+12)),j=Math.floor((e.clientY-L.y0)/(L.s+12));if(i<0||i>1||j<0||j>1)return;const k=j*2+i;G.lit=k;G.flash=.25;blip(TONE[k],.25);
+  if(G.seq[G.i]!==k){end(G.lv*40*MB(),'Помилка! Ти дійшов до рівня '+G.lv,'simon',G.lv);return}G.i++;if(G.i>=G.seq.length){G.lv=G.seq.length;meow();setTimeout(()=>{if(G.on)G.add()},600);G.mode='wait'}};
+ return G}
+
+/* 10. Котоарканоїд */
+function Breakout(){const G={id:'brk',title:'Котоарканоїд',rules:'Води пальцем, щоб рухати санчата з котом.\nВідбивай сніжку й розбивай крижані блоки!\nЖиттів 3.',
+ init(){const cols=7,rows=6,bw=(W2-20)/cols;G.br=[];for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)G.br.push({x:10+c*bw,y:H2*.14+r*26,w:bw-4,h:22,hp:r<2?2:1});Object.assign(G,{px:W2/2,pw:Math.min(120,W2*.3),lives:3,sc:0,stuck:true});G.reset()},
+ reset(){G.bx=G.px;G.by=H2*.8-14;G.vx=0;G.vy=0;G.stuck=true},
+ start(){G.init();G.on=true},
+ launch(){if(G.stuck){G.stuck=false;const sp=H2*.6;G.vx=sp*.5*(Math.random()<.5?-1:1);G.vy=-sp}},
+ step(dt){const py=H2*.8;if(G.stuck){G.bx=G.px;G.by=py-14}else{const n=Math.ceil(Math.hypot(G.vx,G.vy)*dt/8);for(let s=0;s<n;s++){G.bx+=G.vx*dt/n;G.by+=G.vy*dt/n;
+   if(G.bx<9){G.bx=9;G.vx=Math.abs(G.vx)}if(G.bx>W2-9){G.bx=W2-9;G.vx=-Math.abs(G.vx)}if(G.by<9){G.by=9;G.vy=Math.abs(G.vy)}
+   if(G.vy>0&&G.by>py-9&&G.by<py+8&&Math.abs(G.bx-G.px)<G.pw/2+8){G.vy=-Math.abs(G.vy);G.vx=(G.bx-G.px)/(G.pw/2)*H2*.5;blip(500,.04)}
+   for(const b of G.br){if(b.hp>0&&G.bx>b.x-8&&G.bx<b.x+b.w+8&&G.by>b.y-8&&G.by<b.y+b.h+8){b.hp--;G.sc++;blip(800+b.y,.04);const ox=Math.min(G.bx-(b.x-8),b.x+b.w+8-G.bx),oy=Math.min(G.by-(b.y-8),b.y+b.h+8-G.by);if(ox<oy)G.vx*=-1;else G.vy*=-1;break}}}
+   const sp=Math.hypot(G.vx,G.vy),want=H2*(.6+G.sc*.004);G.vx*=want/sp;G.vy*=want/sp;
+   if(G.by>H2+20){G.lives--;blip(150,.2);if(G.lives<=0){end(G.sc*5*MB(),'Сніжки скінчились.\nРозбито блоків: '+G.sc,'brk',G.sc);return}G.reset()}}
+  if(G.br.every(b=>b.hp<=0)){end((G.sc*5+300)*MB(),'Усі блоки розбито! Перемога!','brk',G.sc,'Перемога!');return}
+  $('mgScore').textContent='Блоки: '+G.sc+' · '+'♥'.repeat(G.lives)},
+ draw(){bgDim(.45);for(const b of G.br){if(b.hp<=0)continue;g.fillStyle=b.hp>1?'#7fd0ff':'#cfeeff';rr(b.x,b.y,b.w,b.h,5);g.fill();g.fillStyle='rgba(255,255,255,.6)';g.fillRect(b.x+4,b.y+3,b.w*.4,3)}
+  const py=H2*.8;g.fillStyle='#c8323d';rr(G.px-G.pw/2,py,G.pw,12,6);g.fill();drawCatImg(G.px,py+2,46);
+  g.fillStyle='#fff';g.beginPath();g.arc(G.bx,G.by,8,0,7);g.fill();g.strokeStyle='#9fb4d6';g.lineWidth=1.5;g.stroke();if(G.stuck&&G.on)txt('Тапни, щоб кинути',W2/2,H2*.62,20,'#ffcf3a')}};
+ G.init();const mv=e=>{if(G.on)G.px=Math.max(G.pw/2,Math.min(W2-G.pw/2,e.clientX))};cv2.onpointerdown=e=>{mv(e);G.launch()};cv2.onpointermove=mv;cv2.onpointerup=null;
+ G.key=(k,d)=>{if(!d)return;if(k==='ArrowLeft')G.px=Math.max(G.pw/2,G.px-40);if(k==='ArrowRight')G.px=Math.min(W2-G.pw/2,G.px+40);if(k===' ')G.launch()};
+ return G}
+
 const hold=(id,on,off)=>{const b=$(id);b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture&&b.setPointerCapture(e.pointerId);b.classList.add('on');on()};const up=()=>{b.classList.remove('on');off&&off()};b.onpointerup=up;b.onpointercancel=up;b.onlostpointercapture=up};
 hold('cL',()=>{if(game)game.L=true},()=>{if(game)game.L=false});
 hold('cR',()=>{if(game)game.R=true},()=>{if(game)game.R=false});
